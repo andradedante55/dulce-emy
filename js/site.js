@@ -217,7 +217,7 @@ function initBot() {
 }
 
 /* ---- Movimiento al bajar ----
-   1) Los títulos, tarjetas, packs y fotos aparecen suavemente al entrar en pantalla.
+   1) Las fotos aparecen rápido al entrar en pantalla (el texto no se anima).
    2) Las fotos se desplazan un poco dentro de su marco al bajar (parallax).
    3) La portada se funde y se mueve más lento que el resto.
    Si el celular tiene activado "reducir movimiento", no se anima nada. */
@@ -226,22 +226,15 @@ function initMotion() {
   if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
   var root = document.documentElement;
 
-  // Marcar qué elementos aparecen, con un pequeño retraso escalonado entre hermanos
-  var grupos = ["main h2", "main .lead", ".gallery .ph", ".gnote", ".cols > .card", ".pack", ".chat", ".rv-track", ".igbar-in", "#contacto .btn"];
-  grupos.forEach(function (sel) {
-    $$(sel).forEach(function (el) {
-      if (el.closest(".hero")) return;
-      el.setAttribute("data-rv", "");
-      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
-      if (/ph|card|pack/.test(el.className)) el.style.setProperty("--d", Math.min(i, 3) * 0.12 + "s");
-    });
-  });
+  // Solo las fotos aparecen al entrar en pantalla (rápido y sin retraso escalonado).
+  // Títulos, textos, tarjetas y precios se muestran de inmediato para no hacer esperar.
+  $$(".gallery .ph").forEach(function (el) { el.setAttribute("data-fx", ""); });
   root.classList.add("anim");
 
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-  $$("[data-rv]").forEach(function (el) { io.observe(el); });
+  }, { rootMargin: "0px 0px 10% 0px", threshold: 0 });
+  $$("[data-fx]").forEach(function (el) { io.observe(el); });
 
   // Parallax: se calcula una vez por cuadro, solo con transform (no recarga el celular)
   var fotos = $$(".gallery .ph"), hero = document.querySelector(".hero");
