@@ -196,3 +196,7 @@ mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
   .anim [data-fx],.anim .ph[data-fx]{opacity:1;transform:none;transition:none}
   .anim .ph img,.anim .hero-bg,.anim .hero-bg img{transform:none;animation:none}
 }
+
+/* 14. Ajustes dic 2026: el logo no se corta en celulares chicos */
+.bar .logo{white-space:nowrap}
+.bar .btn.ghost{font-size:.9rem;padding:.6rem 1.1rem}
