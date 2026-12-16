@@ -1,0 +1,279 @@
+(function () {
+"use strict";
+/* Si algún día se instala analítica, pon aquí su ID (ej. "G-XXXXXXXXXX").
+   Mientras esté vacío, la web no carga nada de terceros ni muestra aviso de cookies. */
+var ANALYTICS_ID = "";
+var KEY = "dulceemy-cookies";
+var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+function safe(fn, n) { try { fn(); } catch (e) { console.warn("[" + n + "]", e); } }
+
+function initLinks() { $$("a[data-wa],a[data-ext]").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; }); }
+
+function initReviews() {
+  var t = document.querySelector(".rv-track"); if (!t) return;
+  $$(".rv-btn").forEach(function (b) {
+    b.addEventListener("click", function () { t.scrollBy({ left: Number(b.dataset.rv) * (t.clientWidth * 0.85), behavior: "smooth" }); });
+  });
+}
+
+/* ---- Cookies: rechazar es tan fácil como aceptar; nada se carga sin permiso ---- */
+function getChoice() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function setChoice(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+function loadAnalytics() {
+  if (!ANALYTICS_ID || window.__gaLoaded) return;
+  window.__gaLoaded = true;
+  var s = document.createElement("script");
+  s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ANALYTICS_ID);
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date()); window.gtag("config", ANALYTICS_ID, { anonymize_ip: true });
+}
+function showBanner() {
+  if (document.querySelector(".cookie")) return;
+  var base = document.documentElement.getAttribute("data-base") || "";
+  var box = document.createElement("div"); box.className = "cookie"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Aviso de cookies");
+  box.innerHTML = '<div class="cookie-in"><p>Usamos cookies de analítica solo si lo aceptas, para saber qué partes de la web se usan más. Puedes rechazarlas sin problema. <a href="' + base + 'privacidad/">Más información</a>.</p><div class="cookie-btns"><button type="button" class="cbtn" data-c="no">Rechazar</button><button type="button" class="cbtn" data-c="yes">Aceptar</button></div></div>';
+  box.addEventListener("click", function (e) {
+    var c = e.target && e.target.getAttribute && e.target.getAttribute("data-c"); if (!c) return;
+    var prev = getChoice(); setChoice(c); box.remove();
+    if (c === "yes") loadAnalytics(); else if (prev === "yes") location.reload();
+  });
+  document.body.appendChild(box);
+  var first = box.querySelector("button"); if (first) first.focus();
+}
+function initConsent() {
+  if (!ANALYTICS_ID) return;
+  $$("[data-cookie-prefs]").forEach(function (b) { b.hidden = false; b.addEventListener("click", showBanner); });
+  var c = getChoice();
+  if (c === "yes") loadAnalytics(); else if (c === null) showBanner();
+}
+
+/* ---- Desplazamiento suave al pulsar los enlaces del menú y los botones que llevan a una sección ---- */
+function initSmooth() {
+  var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var header = document.querySelector("header");
+  var root = document.documentElement;
+  var raf = null;
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; root.style.scrollBehavior = ""; } }
+  function go(y, done) {
+    var start = window.pageYOffset, dist = y - start;
+    if (!dist || (mq && mq.matches)) { window.scrollTo(0, y); if (done) done(); return; }
+    var dur = Math.min(1400, Math.max(700, Math.abs(dist) * 0.35)), t0 = null;
+    root.style.scrollBehavior = "auto";
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      window.scrollTo(0, start + dist * ease(p));
+      if (p < 1) { raf = requestAnimationFrame(step); } else { raf = null; root.style.scrollBehavior = ""; if (done) done(); }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  ["wheel", "touchstart", "keydown"].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute("href").slice(1); if (!id) return;
+    var t = document.getElementById(id); if (!t) return;
+    e.preventDefault(); stop();
+    var off = header ? header.offsetHeight : 0;
+    var y = id === "top" ? 0 : Math.max(0, Math.round(t.getBoundingClientRect().top + window.pageYOffset - off));
+    go(y, function () {
+      try { history.pushState(null, "", "#" + id); } catch (x) {}
+      t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true });
+    });
+  });
+}
+
+/* ---- Menú ☰ en celular: abre y cierra la lista de secciones ---- */
+function initMenu() {
+  var btn = document.querySelector(".menu-btn"), nav = document.getElementById("menu");
+  if (!btn || !nav) return;
+  function set(open) {
+    nav.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+  }
+  btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
+  nav.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
+  document.addEventListener("click", function (e) { if (!e.target.closest("header")) set(false); });
+}
+
+/* ---- Asistente de packs ----
+   Hace 4 preguntas (tipo de evento, personas, dulce/salado, montaje) y recomienda un pack.
+   Los packs y precios se leen de la misma página (sección #packs), así si cambias un
+   precio en el HTML, el asistente lo usa automáticamente. Nada se envía a ningún servidor. */
+function initBot() {
+  var box = document.querySelector("[data-chat]"); if (!box) return;
+  var log = box.querySelector(".chat-log"), opts = box.querySelector(".chat-opts");
+  var WA = "https://wa.me/56950543031?text=";
+  var MONTAJE_MIN = 150000; // compra mínima para el servicio de montaje
+
+  // Leer los packs desde el HTML: "6 a 10 personas" -> hasta 10
+  var packs = $$(".pack").map(function (el) {
+    var t = el.querySelector("h3").textContent.trim();
+    var nums = t.match(/\d+/g) || ["0"];
+    var precio = el.querySelector(".price").textContent.trim();
+    return { nombre: "Pack " + t, max: Number(nums[nums.length - 1]), precio: precio,
+             valor: Number(precio.replace(/\D/g, "")), detalle: el.querySelector("p").textContent.trim() };
+  }).sort(function (a, b) { return a.max - b.max; });
+  if (!packs.length) return;
+
+  // Sugerencias extra según preferencia y tipo de evento (productos y precios de la carta)
+  var EXTRA = {
+    dulce: ["Shots de postre (24 unidades, desde $28.000)", "Mix dulce premium (50 unidades, $25.000)"],
+    salado: ["Mini churrasco (30 unidades, $30.000)", "Canapés premium (50 unidades, $30.000)"]
+  };
+  var EVENTO = {
+    "Cumpleaños": "Cake pop personalizado (20 unidades, $18.000) o cupcakes con toppers (20 unidades, $17.000)",
+    "Baby shower": "Cake pop personalizado (20 unidades, $18.000) o cupcakes con crema de color (20 unidades, $14.000)",
+    "Reunión o trabajo": "Mini sándwiches como mechada premium (30 unidades, $35.000) o mini brioche de ave (30 unidades, $33.000)",
+    "Otro": ""
+  };
+  var r = {};
+
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function say(html, me) {
+    var m = document.createElement("div"); m.className = "msg" + (me ? " me" : "");
+    if (me) m.textContent = html; else m.innerHTML = html;
+    log.appendChild(m);
+  }
+  function clear() { opts.innerHTML = ""; }
+  function choices(list, cb) {
+    clear();
+    list.forEach(function (txt) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+      b.addEventListener("click", function () { say(txt, true); cb(txt); });
+      opts.appendChild(b);
+    });
+    var f = opts.querySelector("button"); if (f && box.dataset.started) f.focus({ preventScroll: true });
+  }
+
+  function paso1() {
+    r = {};
+    say("¡Hola! Te ayudo a elegir. ¿Qué tipo de evento vas a celebrar?");
+    choices(["Cumpleaños", "Baby shower", "Reunión o trabajo", "Otro"], function (v) { r.evento = v; paso2(); });
+  }
+  function paso2() {
+    say("¿Cuántas personas serán, más o menos?");
+    clear();
+    var f = document.createElement("form"); f.className = "num";
+    f.innerHTML = '<input type="number" inputmode="numeric" min="1" max="500" required placeholder="Ej: 25" aria-label="Número de personas"><button class="opt" type="submit">Listo</button>';
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = Math.round(Number(f.querySelector("input").value));
+      if (!n || n < 1) return;
+      say(n + " personas", true); r.personas = n; paso3();
+    });
+    opts.appendChild(f);
+    if (box.dataset.started) f.querySelector("input").focus({ preventScroll: true });
+  }
+  function paso3() {
+    say("¿Qué prefieren tus invitados?");
+    choices(["Dulce y salado", "Más dulce", "Más salado"], function (v) { r.gusto = v; paso4(); });
+  }
+  function paso4() {
+    say("¿Quieres que dejemos la mesa armada? (servicio de montaje: despacho, vajilla, decoración y personal)");
+    choices(["Sí, con montaje", "No, solo los productos"], function (v) { r.montaje = v.indexOf("Sí") === 0; recomendar(); });
+  }
+
+  function recomendar() {
+    var n = r.personas, pack = null, i;
+    for (i = 0; i < packs.length; i++) { if (packs[i].max >= n) { pack = packs[i]; break; } }
+    var grande = !pack; if (grande) pack = packs[packs.length - 1];
+
+    var html = "Para <b>" + esc(r.evento.toLowerCase()) + "</b> con <b>" + n + " personas</b> te recomiendo:" +
+      '<span class="rec"><strong>' + esc(pack.nombre) + " · " + esc(pack.precio) + "</strong>" + esc(pack.detalle) + "</span>";
+    if (grande) html += "Como son más de " + pack.max + " personas, este pack es la base y te armamos una cotización a medida con más cantidad.<br>";
+
+    var extras = [];
+    if (r.gusto === "Más dulce") extras = extras.concat(EXTRA.dulce);
+    if (r.gusto === "Más salado") extras = extras.concat(EXTRA.salado);
+    if (EVENTO[r.evento]) extras.push(EVENTO[r.evento]);
+    if (extras.length) html += "Para complementar, puedes sumar:<ul><li>" + extras.map(esc).join("</li><li>") + "</li></ul>";
+
+    if (r.montaje) {
+      html += pack.valor >= MONTAJE_MIN
+        ? "Montaje: desde $80.000 adicional."
+        : "Montaje: desde $80.000, con compra mínima de $150.000. Este pack no llega al mínimo, así que te conviene sumar algún extra.";
+    }
+    say(html);
+
+    var txt = "¡Hola, Dulce emy! 😊 Usé el asistente de la web. Evento: " + r.evento + ". Personas: " + n +
+      ". Preferencia: " + r.gusto + ". Montaje: " + (r.montaje ? "sí" : "no") + ". Me interesa el " + pack.nombre +
+      " (" + pack.precio + "). ¿Me ayudan a cotizar?";
+    clear();
+    var a = document.createElement("a"); a.className = "btn"; a.href = WA + encodeURIComponent(txt);
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = "Pedir por WhatsApp";
+    var again = document.createElement("button"); again.type = "button"; again.className = "opt link"; again.textContent = "Empezar de nuevo";
+    again.addEventListener("click", function () { log.innerHTML = ""; paso1(); });
+    opts.appendChild(a); opts.appendChild(again);
+  }
+
+  paso1();
+  box.addEventListener("click", function () { box.dataset.started = "1"; }, { capture: true });
+}
+
+/* ---- Movimiento al bajar ----
+   1) Los títulos, tarjetas, packs y fotos aparecen suavemente al entrar en pantalla.
+   2) Las fotos se desplazan un poco dentro de su marco al bajar (parallax).
+   3) La portada se funde y se mueve más lento que el resto.
+   Si el celular tiene activado "reducir movimiento", no se anima nada. */
+function initMotion() {
+  var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
+  var root = document.documentElement;
+
+  // Marcar qué elementos aparecen, con un pequeño retraso escalonado entre hermanos
+  var grupos = ["main h2", "main .lead", ".gallery .ph", ".gnote", ".cols > .card", ".pack", ".chat", ".rv-track", ".igbar-in", "#contacto .btn"];
+  grupos.forEach(function (sel) {
+    $$(sel).forEach(function (el) {
+      if (el.closest(".hero")) return;
+      el.setAttribute("data-rv", "");
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      if (/ph|card|pack/.test(el.className)) el.style.setProperty("--d", Math.min(i, 3) * 0.12 + "s");
+    });
+  });
+  root.classList.add("anim");
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  $$("[data-rv]").forEach(function (el) { io.observe(el); });
+
+  // Parallax: se calcula una vez por cuadro, solo con transform (no recarga el celular)
+  var fotos = $$(".gallery .ph"), hero = document.querySelector(".hero");
+  var heroBg = hero && hero.querySelector(".hero-bg"), heroTxt = hero && hero.querySelector(".wrap");
+  var pend = false;
+  function frame() {
+    pend = false;
+    var vh = window.innerHeight;
+    fotos.forEach(function (ph) {
+      var r = ph.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      var t = ((r.top + r.height / 2) - vh / 2) / vh; // -0.5 (arriba) a 0.5 (abajo)
+      ph.querySelector("img").style.setProperty("--py", (t * -24).toFixed(1) + "px");
+    });
+    if (hero) {
+      var y = window.pageYOffset, hh = hero.offsetHeight;
+      if (y < hh) {
+        heroBg.style.setProperty("--hy", (y * 0.35).toFixed(1) + "px");
+        heroTxt.style.setProperty("--ht", (y * 0.15).toFixed(1) + "px");
+        heroTxt.style.setProperty("--ho", Math.max(0, 1 - y / (hh * 0.85)).toFixed(3));
+      }
+    }
+  }
+  function onScroll() { if (!pend) { pend = true; requestAnimationFrame(frame); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  frame();
+}
+
+function boot() {
+  safe(initLinks, "initLinks"); safe(initReviews, "initReviews"); safe(initConsent, "initConsent"); safe(initSmooth, "initSmooth"); safe(initMenu, "initMenu"); safe(initBot, "initBot"); safe(initMotion, "initMotion");
+  document.documentElement.classList.add("is-ready");
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
