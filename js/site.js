@@ -153,7 +153,7 @@ function initBot() {
 
   function paso1() {
     r = {};
-    say("¡Hola! Te ayudo a elegir. ¿Qué tipo de evento vas a celebrar?");
+    say("¡Hola! ¿Te ayudo con tu pedido? Cuéntame qué vas a celebrar.");
     choices(["Cumpleaños", "Baby shower", "Reunión o trabajo", "Otro"], function (v) { r.evento = v; paso2(); });
   }
   function paso2() {
@@ -212,8 +212,50 @@ function initBot() {
     opts.appendChild(a); opts.appendChild(again);
   }
 
-  paso1();
-  box.addEventListener("click", function () { box.dataset.started = "1"; }, { capture: true });
+  // Se muestra la nueva respuesta al final del chat
+  new MutationObserver(function () {
+    var m = log.lastElementChild; if (!m) return;
+    // Si la respuesta es larga, se muestra desde su comienzo; si no, se baja hasta el final
+    log.scrollTop = m.offsetHeight > log.clientHeight - 24 ? m.offsetTop - 12 : log.scrollHeight;
+  }).observe(log, { childList: true });
+  box.dataset.started = "1";
+  initChef(paso1);
+}
+
+/* ---- Botón de la chefcita: abre y cierra el panel del asistente ----
+   El globo "Hola, ¿te ayudo con tu pedido?" aparece una sola vez por visita,
+   cuando la persona ya bajó de la portada. */
+function initChef(start) {
+  var chef = document.querySelector("[data-chef]"), panel = document.getElementById("chat-panel");
+  if (!chef || !panel) return;
+  var tip = chef.querySelector(".chef-tip"), btn = chef.querySelector(".chef-btn"), root = document.documentElement;
+  var empezado = false, KEY_TIP = "dulceemy-tip";
+  chef.hidden = false;
+  function visto() { try { sessionStorage.setItem(KEY_TIP, "1"); } catch (e) {} tip.hidden = true; }
+  function yaVisto() { try { return sessionStorage.getItem(KEY_TIP) === "1"; } catch (e) { return false; } }
+  function abrir() {
+    visto(); panel.hidden = false; root.classList.add("chat-open"); btn.setAttribute("aria-expanded", "true");
+    if (!empezado) { empezado = true; start(); }
+    var f = panel.querySelector(".chat-opts button, .chat-opts input"); if (f) f.focus({ preventScroll: true });
+  }
+  function cerrar() {
+    panel.hidden = true; root.classList.remove("chat-open"); btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest("[data-chat-open]");
+    if (o) { e.preventDefault(); e.stopPropagation(); abrir(); return; }
+    if (e.target.closest && e.target.closest("[data-chat-close]")) cerrar();
+  }, true);
+  chef.querySelector(".chef-tip-x").addEventListener("click", visto);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) cerrar(); });
+  if (!yaVisto()) {
+    var hero = document.querySelector(".hero");
+    var mostrar = function () {
+      if (yaVisto() || !panel.hidden) return;
+      if (!hero || window.pageYOffset > hero.offsetHeight * 0.6) { tip.hidden = false; window.removeEventListener("scroll", mostrar); }
+    };
+    window.addEventListener("scroll", mostrar, { passive: true });
+  }
 }
 
 /* ---- Movimiento al bajar ----

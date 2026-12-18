@@ -200,3 +200,35 @@ mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
 /* 14. Ajustes dic 2026: el logo no se corta en celulares chicos */
 .bar .logo{white-space:nowrap}
 .bar .btn.ghost{font-size:.9rem;padding:.6rem 1.1rem}
+
+/* 14. Galerías nuevas (dic 2026) */
+.gallery.four .ph,.gallery.three .ph{aspect-ratio:1}
+@media(min-width:720px){.gallery.four{grid-template-columns:repeat(4,1fr)}}
+.gallery.tortas{grid-template-columns:repeat(2,1fr);margin-bottom:1.5rem}
+.gallery.tortas .ph{aspect-ratio:4/5}
+@media(min-width:720px){.gallery.tortas{grid-template-columns:repeat(3,1fr)}}
+.montaje .gallery{margin-bottom:.6rem}
+
+/* 15. Asistente flotante con chefcita (arriba del botón de WhatsApp) */
+.chef{position:fixed;right:1rem;bottom:calc(1rem + 68px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:.6rem}
+@media(min-width:720px){.chef{bottom:calc(1rem + 64px + env(safe-area-inset-bottom,0px))}}
+.chef[hidden],.chef-tip[hidden],.chat-panel[hidden]{display:none}
+.chef-btn{width:60px;height:60px;padding:0;border-radius:50%;border:2px solid var(--blush);background:#fff;box-shadow:0 6px 18px rgba(74,55,51,.25);cursor:pointer;display:grid;place-items:center;transition:transform .2s var(--ease)}
+.chef-btn:hover{transform:translateY(-2px)}
+.chef-svg{width:48px;height:48px;display:block}
+.chef-tip{position:relative;margin:0;display:flex;align-items:center;background:#fff;border:1px solid var(--blush);border-radius:6px;box-shadow:0 6px 18px rgba(74,55,51,.18);max-width:13.5rem}
+.chef-tip::after{content:"";position:absolute;right:-7px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff;border-right:1px solid var(--blush);border-top:1px solid var(--blush);transform:rotate(45deg)}
+.chef-tip-txt{flex:1;min-height:44px;padding:.5rem .2rem .5rem .8rem;border:0;background:none;text-align:left;font:700 .92rem/1.3 var(--sans);color:var(--berry);cursor:pointer}
+.chef-tip-x{width:36px;min-height:44px;border:0;background:none;color:#8a716b;font:400 1.3rem/1 var(--sans);cursor:pointer}
+.chat-panel{position:fixed;z-index:50;left:.5rem;right:.5rem;bottom:calc(.5rem + env(safe-area-inset-bottom,0px));max-height:min(80vh,640px);display:flex}
+@media(min-width:720px){.chat-panel{left:auto;right:1rem;bottom:1rem;width:390px}}
+.chat-panel .chat{display:flex;flex-direction:column;width:100%;max-width:none;box-shadow:0 16px 40px rgba(74,55,51,.3)}
+.chat-panel .chat-log{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:10rem}
+.chat-panel .chat-opts{padding-top:.6rem;border-top:1px solid var(--blush);background:var(--paper)}
+.chat-head{position:relative}
+.chat-panel .chat-av{width:42px;height:42px;background:#fff;padding:0}
+.chat-panel .chat-av .chef-svg{width:36px;height:36px}
+.chat-x{margin-left:auto;width:44px;height:44px;border:0;background:none;color:#fff;font:400 1.6rem/1 var(--sans);cursor:pointer;border-radius:6px}
+.chat-x:hover{background:rgba(255,255,255,.12)}
+.chat-open .chef,.chat-open .float{display:none}
+@media(prefers-reduced-motion:reduce){.chef-btn{transition:none}}
