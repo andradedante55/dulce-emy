@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dulce emy | Coctelería dulce y salada en Maipú para tus eventos</title>
 <meta name="description" content="Coctelería dulce y salada para cumpleaños, baby showers y reuniones. Packs de 6 a 80 personas con servicio de montaje. Pide por WhatsApp.">
-<meta name="theme-color" content="#9c625b">
+<meta name="theme-color" content="#3d2420">
 <link rel="canonical" href="https://dulceemy.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CL">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/quicksand-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/nunito-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 <!-- Datos del negocio para Google (no se ejecuta, solo se lee). Sin dirección exacta. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Dulce emy", "description": "Coctelería dulce y salada para cumpleaños, baby showers y reuniones, con packs de 6 a 80 personas y servicio de montaje.", "url": "https://dulceemy.netlify.app", "image": "https://dulceemy.netlify.app/assets/img/og-image.jpg", "telephone": "+56950543031", "address": {"@type": "PostalAddress", "addressLocality": "Maipú", "addressRegion": "Región Metropolitana", "addressCountry": "CL"}, "areaServed": {"@type": "City", "name": "Maipú"}, "sameAs": ["https://www.instagram.com/dulceemy.cl"]}</script>
 </head>
@@ -42,12 +42,24 @@
 </div></header>
 
 <main id="top" tabindex="-1">
-<section class="hero"><div class="hero-bg" aria-hidden="true"><img src="assets/img/hero-dulces.webp" srcset="assets/img/hero-dulces-400.webp 400w, assets/img/hero-dulces.webp 600w" sizes="(min-width:720px) 25vw, 50vw" width="600" height="800" alt="" decoding="async"><img src="assets/img/hero-canapes.webp" srcset="assets/img/hero-canapes-400.webp 400w, assets/img/hero-canapes.webp 600w" sizes="(min-width:720px) 25vw, 50vw" width="600" height="800" alt="" decoding="async"><img src="assets/img/hero-pasteles.webp" srcset="assets/img/hero-pasteles-400.webp 400w, assets/img/hero-pasteles.webp 600w" sizes="(min-width:720px) 25vw, 50vw" width="600" height="800" alt="" decoding="async"><img src="assets/img/hero-crostinis.webp" srcset="assets/img/hero-crostinis-400.webp 400w, assets/img/hero-crostinis.webp 600w" sizes="(min-width:720px) 25vw, 50vw" width="600" height="800" alt="" decoding="async"></div><div class="wrap" id="contenido">
+<!-- Portada: postres en 3D (js/mesa3d.js) detrás del texto, y 4 fotos reales en abanico.
+     Si el navegador no puede dibujar 3D o pide "reducir movimiento", quedan solo las fotos. -->
+<section class="hero" id="contenido">
+<canvas class="hero-3d" aria-hidden="true"></canvas>
+<div class="wrap hero-grid">
+<div class="hero-txt">
+<p class="hero-sub">Coctelería dulce y salada en Maipú</p>
 <h1>Dulce emy</h1>
-<div class="year">COCTELERÍA DULCE Y SALADA</div>
-<p>Mini postres, canapés y tapaditos para cumpleaños, baby showers y reuniones de 6 a 80 personas. Cocinamos en Maipú y, si quieres, llegamos a armar la mesa.</p>
-<div class="cta"><a class="btn" data-wa href="https://api.whatsapp.com/send?phone=56950543031&amp;text=%C2%A1Hola%2C%20Dulce%20emy%2C%20muy%20buenas%21%20%F0%9F%98%8A%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20para%20cotizar%20un%20pedido%20%F0%9F%8D%B0">Cotizar por WhatsApp</a><a class="btn alt" href="#packs" data-chat-open>Ayúdame a elegir</a></div>
-</div></section>
+<p class="hero-p">Mini postres, canapés y tapaditos para cumpleaños, baby showers y reuniones de 6 a 80 personas. Si quieres, llegamos a armar la mesa.</p>
+<div class="cta"><a class="btn" data-wa href="https://api.whatsapp.com/send?phone=56950543031&amp;text=%C2%A1Hola%2C%20Dulce%20emy%2C%20muy%20buenas%21%20%F0%9F%98%8A%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20para%20cotizar%20un%20pedido%20%F0%9F%8D%B0">Cotizar por WhatsApp</a><a class="hero-help" href="#packs" data-chat-open>Ayúdame a elegir un pack</a></div>
+<nav class="jump" aria-label="Ir al catálogo"><span>Ver:</span><a href="#dulce">Dulce</a><a href="#salada">Salado</a><a href="#tortas">Tortas</a><a href="#packs">Packs</a></nav>
+</div>
+<div class="hero-pila" aria-hidden="true"><img class="pila-card" src="assets/img/hero-dulces-400.webp" width="400" height="533" alt="" decoding="async"><img class="pila-card" src="assets/img/hero-canapes-400.webp" width="400" height="533" alt="" decoding="async"><img class="pila-card" src="assets/img/hero-pasteles-400.webp" width="400" height="533" alt="" decoding="async"><img class="pila-card" src="assets/img/hero-crostinis-400.webp" width="400" height="533" alt="" decoding="async"></div>
+</div>
+</section>
+
+<!-- Cinta con productos reales: se mueve solo cuando la persona baja (no se mueve sola) -->
+<div class="cinta" aria-hidden="true"><p class="cinta-fila">Mini brownie ♡ Canapés premium ♡ Shots de postre ♡ Mini sopaipillas ♡ Tapaditos ♡ Cake pops ♡ Crostinis ♡ Pie de limón ♡ Mini hamburguesas ♡ Alfajores ♡ Mini empanadas ♡ Tortas decoradas ♡ Mini brownie ♡ Canapés premium ♡ Shots de postre ♡ Mini sopaipillas ♡ Tapaditos ♡ Cake pops ♡</p></div>
 
 <section id="dulce"><div class="wrap">
 <h2>Coctelería dulce</h2>
@@ -118,6 +130,7 @@
 <h2>Tortas decoradas</h2>
 <p class="lead">Para cumpleaños, bautizos y matrimonios. Cuéntanos el tema, los colores y para cuántas personas, y te cotizamos.</p>
 <div class="gallery tortas"><div class="ph"><img src="assets/img/torta-abeja.webp" srcset="assets/img/torta-abeja-400.webp 400w, assets/img/torta-abeja.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta de primer cumpleaños decorada con abejitas y flores" loading="lazy" decoding="async"></div><div class="ph"><img src="assets/img/torta-stitch.webp" srcset="assets/img/torta-stitch-400.webp 400w, assets/img/torta-stitch.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta de dos pisos decorada con Stitch y flores tropicales" loading="lazy" decoding="async"></div><div class="ph"><img src="assets/img/torta-minnie.webp" srcset="assets/img/torta-minnie-400.webp 400w, assets/img/torta-minnie.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta rosada decorada con Minnie y animalitos de la selva" loading="lazy" decoding="async"></div><div class="ph"><img src="assets/img/torta-bautizo.webp" srcset="assets/img/torta-bautizo-400.webp 400w, assets/img/torta-bautizo.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta blanca de bautizo con angelito y cruz dorada" loading="lazy" decoding="async"></div><div class="ph"><img src="assets/img/torta-corazon.webp" srcset="assets/img/torta-corazon-400.webp 400w, assets/img/torta-corazon.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta de corazón blanca con flores e iniciales doradas" loading="lazy" decoding="async"></div><div class="ph"><img src="assets/img/torta-rosas.webp" srcset="assets/img/torta-rosas-400.webp 400w, assets/img/torta-rosas.webp 720w" sizes="(min-width:1100px) 350px, (min-width:720px) 33vw, 50vw" width="720" height="900" alt="Torta rosada con rosas de crema y mariposas doradas" loading="lazy" decoding="async"></div></div>
+<div class="ring-ctrl" hidden><button type="button" class="rv-btn" data-ring="-1" aria-label="Torta anterior">&#8592;</button><span>Arrastra o usa las flechas para girar</span><button type="button" class="rv-btn" data-ring="1" aria-label="Torta siguiente">&#8594;</button></div>
 <p class="center"><a class="btn" data-wa href="https://api.whatsapp.com/send?phone=56950543031&amp;text=%C2%A1Hola%2C%20Dulce%20emy%21%20%F0%9F%98%8A%20Quiero%20cotizar%20una%20torta%20%F0%9F%8E%82">Cotizar una torta</a></p>
 </div></section>
 
@@ -206,6 +219,6 @@
 </div>
 </div>
 <aside aria-label="Contacto rápido"><a class="float" data-wa href="https://api.whatsapp.com/send?phone=56950543031&amp;text=%C2%A1Hola%2C%20Dulce%20emy%2C%20muy%20buenas%21%20%F0%9F%98%8A%20Quiero%20m%C3%A1s%20informaci%C3%B3n%20para%20cotizar%20un%20pedido%20%F0%9F%8D%B0" aria-label="Escribir por WhatsApp"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg><span class="wa-txt">WhatsApp</span></a></aside>
-<script src="js/site.js?v=10" defer></script>
+<script src="js/site.js?v=11" defer></script>
 </body>
 </html>

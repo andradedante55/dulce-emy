@@ -15,7 +15,7 @@ function initReviews() {
   function pos(c) { return c.offsetLeft - cards[0].offsetLeft; }
   function porPaso() { return Math.max(1, Math.floor(t.clientWidth / (cards[0].offsetWidth + 14))); }
   function actual() { var i = 0; cards.forEach(function (c, k) { if (pos(c) <= t.scrollLeft + 2) i = k; }); return i; }
-  $$(".rv-btn").forEach(function (b) {
+  $$(".rv-btn[data-rv]").forEach(function (b) {
     b.addEventListener("click", function () {
       var i = Math.min(cards.length - 1, Math.max(0, actual() + Number(b.dataset.rv) * porPaso()));
       t.scrollTo({ left: pos(cards[i]), behavior: "smooth" });
@@ -285,52 +285,152 @@ function initChef(start) {
   }
 }
 
-/* ---- Movimiento al bajar ----
-   1) Las fotos aparecen rápido al entrar en pantalla (el texto no se anima).
-   2) Las fotos se desplazan un poco dentro de su marco al bajar (parallax).
-   3) La portada se funde y se mueve más lento que el resto.
-   Si el celular tiene activado "reducir movimiento", no se anima nada. */
+/* ---- Movimiento 3D (v11) ----
+   Todo se mueve en respuesta al scroll o al mouse; nada parpadea ni hace esperar:
+   1) Portada: el título y las 4 fotos se inclinan con el mouse; al bajar, las fotos se dispersan.
+   2) Cinta de productos: avanza al bajar.
+   3) Fotos del catálogo: se inclinan en 3D según su posición en pantalla, y siguen al mouse.
+   4) Tortas: carrusel 3D que se gira arrastrando o con las flechas.
+   5) Postres en 3D detrás de la portada (js/mesa3d.js), se cargan después de la página.
+   Si el celular o el computador tienen activado "reducir movimiento", no se anima nada. */
 function initMotion() {
   var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
+  if (mq && mq.matches) return;
   var root = document.documentElement;
+  root.classList.add("m3d");
+  var fino = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var hero = document.querySelector(".hero"), h1 = hero && hero.querySelector("h1");
+  var pila = $$(".pila-card"), cinta = document.querySelector(".cinta-fila");
+  var ring = initRing();
+  var fotos = $$(".gallery .ph").filter(function (ph) { return !ph.closest(".ring-on"); });
+  var mouse = { x: 0, y: 0 }, suave = { x: 0, y: 0 };
 
-  // Solo las fotos aparecen al entrar en pantalla (rápido y sin retraso escalonado).
-  // Títulos, textos, tarjetas y precios se muestran de inmediato para no hacer esperar.
-  $$(".gallery .ph").forEach(function (el) { el.setAttribute("data-fx", ""); });
-  root.classList.add("anim");
+  // Posición de cada foto de la portada (en anchos de foto) para PC y celular. Igual que en el CSS.
+  var BASE_PC = [[-.55, -.4, 0, -10, 16], [.5, -.5, 40, 8, -14], [-.4, .45, 80, 6, 12], [.45, .38, 120, -7, -10]];
+  var BASE_CEL = [[-1.05, -.1, 0, -9, 0], [-.36, .08, 40, 4, 0], [.36, -.08, 80, -3, 0], [1.05, .1, 120, 8, 0]];
 
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px 10% 0px", threshold: 0 });
-  $$("[data-fx]").forEach(function (el) { io.observe(el); });
-
-  // Parallax: se calcula una vez por cuadro, solo con transform (no recarga el celular)
-  var fotos = $$(".gallery .ph"), hero = document.querySelector(".hero");
-  var heroBg = hero && hero.querySelector(".hero-bg"), heroTxt = hero && hero.querySelector(".wrap");
-  var pend = false;
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function frame() {
-    pend = false;
-    var vh = window.innerHeight;
-    fotos.forEach(function (ph) {
-      var r = ph.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      var t = ((r.top + r.height / 2) - vh / 2) / vh; // -0.5 (arriba) a 0.5 (abajo)
-      ph.querySelector("img").style.setProperty("--py", (t * -24).toFixed(1) + "px");
-    });
+    var vh = window.innerHeight, y = window.pageYOffset;
+    suave.x += (mouse.x - suave.x) * 0.12; suave.y += (mouse.y - suave.y) * 0.12;
     if (hero) {
-      var y = window.pageYOffset, hh = hero.offsetHeight;
-      if (y < hh) {
-        heroBg.style.setProperty("--hy", (y * 0.35).toFixed(1) + "px");
-        heroTxt.style.setProperty("--ht", (y * 0.15).toFixed(1) + "px");
-        heroTxt.style.setProperty("--ho", Math.max(0, 1 - y / (hh * 0.85)).toFixed(3));
+      var hh = hero.offsetHeight;
+      if (y < hh + 50) {
+        var p = clamp(y / hh, 0, 1);
+        if (h1) { h1.style.setProperty("--tilty", (suave.x * 12).toFixed(2) + "deg"); h1.style.setProperty("--tiltx", (-suave.y * 9).toFixed(2) + "deg"); }
+        var pc = window.innerWidth >= 900, base = pc ? BASE_PC : BASE_CEL, w = pila[0] ? pila[0].offsetWidth : 0;
+        pila.forEach(function (c, i) {
+          var b = base[i], lado = b[0] < 0 ? -1 : 1, abre = 1 + Math.abs(suave.x) * 0.12;
+          var x = b[0] * w * abre + lado * p * w * 1.4 + suave.x * (10 + i * 6);
+          var yy = b[1] * w - p * w * (0.6 + i * 0.35) + suave.y * (8 + i * 5);
+          var rz = b[3] + lado * p * 28, ry = b[4] + suave.x * 14;
+          c.style.transform = "translate3d(" + x.toFixed(1) + "px," + yy.toFixed(1) + "px," + b[2] + "px) rotate(" + rz.toFixed(1) + "deg) rotateY(" + ry.toFixed(1) + "deg)";
+        });
       }
     }
+    if (cinta) {
+      var r0 = cinta.getBoundingClientRect();
+      if (r0.bottom > 0 && r0.top < vh) cinta.style.setProperty("--cx", (-(y * 0.45) % (cinta.scrollWidth / 2)).toFixed(1) + "px");
+    }
+    fotos.forEach(function (ph) {
+      var r = ph.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) return;
+      var t = ((r.top + r.height / 2) - vh / 2) / vh; // -0.5 arriba, 0 al centro, 0.5 abajo
+      ph.style.setProperty("--rx", (clamp(t, -0.7, 0.7) * 34).toFixed(1) + "deg");
+      ph.querySelector("img").style.setProperty("--py", (t * -24).toFixed(1) + "px");
+    });
+    if (ring) ring.scroll(vh);
+    // Sigue animando mientras el mouse no se asiente
+    if (Math.abs(mouse.x - suave.x) > 0.002 || Math.abs(mouse.y - suave.y) > 0.002) pedir();
   }
-  function onScroll() { if (!pend) { pend = true; requestAnimationFrame(frame); } }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
+  var pend = false;
+  function pedir() { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; frame(); }); } }
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", pedir, { passive: true });
+
+  if (fino && hero) {
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      mouse.x = (e.clientX - r.left) / r.width * 2 - 1; mouse.y = (e.clientY - r.top) / r.height * 2 - 1; pedir();
+    });
+    hero.addEventListener("pointerleave", function () { mouse.x = 0; mouse.y = 0; pedir(); });
+  }
+  // Inclinación al pasar el mouse por fotos y packs
+  if (fino) {
+    $$(".gallery .ph, .pack").forEach(function (el) {
+      if (el.closest(".ring-on")) return;
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--hx", (((e.clientX - r.left) / r.width - 0.5) * 14).toFixed(1) + "deg");
+        el.style.setProperty("--hy", (-((e.clientY - r.top) / r.height - 0.5) * 12).toFixed(1) + "deg");
+      });
+      el.addEventListener("pointerleave", function () { el.style.setProperty("--hx", "0deg"); el.style.setProperty("--hy", "0deg"); });
+    });
+  }
   frame();
+  cargar3D();
+}
+
+/* ---- Carrusel 3D de tortas ----
+   Las 6 fotos se ponen en un anillo. Se gira con las flechas, arrastrando, y un poco al bajar. */
+function initRing() {
+  var g = document.querySelector(".gallery.tortas"), ctrl = document.querySelector(".ring-ctrl");
+  if (!g || !ctrl) return null;
+  var items = $$(".ph", g), n = items.length; if (n < 3) return null;
+  var paso = 360 / n, inner = document.createElement("div");
+  inner.className = "ring-in";
+  items.forEach(function (it) { inner.appendChild(it); });
+  g.appendChild(inner); g.classList.add("ring-on"); ctrl.hidden = false;
+  var radio = 0, meta = 0, actual = 0, extra = 0, anim = null;
+
+  function medir() {
+    var w = inner.offsetWidth;
+    radio = Math.round((w / 2 + 14) / Math.tan(Math.PI / n));
+    items.forEach(function (it, i) { it.style.transform = "rotateY(" + (i * paso) + "deg) translateZ(" + radio + "px)"; });
+    pintar();
+  }
+  function pintar() {
+    var total = actual + extra;
+    inner.style.transform = "translateZ(" + (-radio) + "px) rotateY(" + total.toFixed(2) + "deg)";
+    items.forEach(function (it, i) {
+      var a = (i * paso + total) * Math.PI / 180;
+      it.style.setProperty("--dim", ((1 - Math.cos(a)) * 0.35).toFixed(2));
+    });
+  }
+  function animar() {
+    actual += (meta - actual) * 0.14;
+    if (Math.abs(meta - actual) < 0.05) { actual = meta; anim = null; } else anim = requestAnimationFrame(animar);
+    pintar();
+  }
+  function ir(m) { meta = m; if (!anim) anim = requestAnimationFrame(animar); }
+  $$("[data-ring]", ctrl).forEach(function (b) {
+    b.addEventListener("click", function () { ir(Math.round(meta / paso) * paso - Number(b.dataset.ring) * paso); });
+  });
+  // Arrastrar con el dedo o el mouse (el scroll vertical del celular sigue funcionando)
+  var x0 = null, m0 = 0;
+  g.addEventListener("pointerdown", function (e) { x0 = e.clientX; m0 = meta; g.classList.add("drag"); try { g.setPointerCapture(e.pointerId); } catch (x) {} });
+  g.addEventListener("pointermove", function (e) { if (x0 === null) return; ir(m0 + (e.clientX - x0) * 0.35); });
+  function soltar() { if (x0 === null) return; x0 = null; g.classList.remove("drag"); ir(Math.round(meta / paso) * paso); }
+  g.addEventListener("pointerup", soltar); g.addEventListener("pointercancel", soltar);
+  window.addEventListener("resize", medir, { passive: true });
+  medir();
+  return {
+    scroll: function (vh) {
+      var r = g.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      extra = -(((r.top + r.height / 2) - vh / 2) / vh) * 40; // se endereza cuando las tortas están al centro
+      pintar();
+    }
+  };
+}
+
+/* ---- Postres 3D: se cargan cuando la página ya terminó de cargar, y solo si el equipo puede ---- */
+function cargar3D() {
+  var c = document.querySelector(".hero-3d"); if (!c) return;
+  var con = navigator.connection; if (con && con.saveData) return;
+  try { var gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; } catch (e) { return; }
+  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/mesa3d.js?v=11"; document.body.appendChild(s); }
+  if (document.readyState === "complete") setTimeout(go, 150); else window.addEventListener("load", function () { setTimeout(go, 150); });
 }
 
 /* ---- Botones flotantes: en celular se esconden al bajar y vuelven al subir ---- */
