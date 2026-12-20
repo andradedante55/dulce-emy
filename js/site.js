@@ -15,7 +15,7 @@ function initReviews() {
   function pos(c) { return c.offsetLeft - cards[0].offsetLeft; }
   function porPaso() { return Math.max(1, Math.floor(t.clientWidth / (cards[0].offsetWidth + 14))); }
   function actual() { var i = 0; cards.forEach(function (c, k) { if (pos(c) <= t.scrollLeft + 2) i = k; }); return i; }
-  $$(".rv-btn").forEach(function (b) {
+  $$(".rv-btn[data-rv]").forEach(function (b) {
     b.addEventListener("click", function () {
       var i = Math.min(cards.length - 1, Math.max(0, actual() + Number(b.dataset.rv) * porPaso()));
       t.scrollTo({ left: pos(cards[i]), behavior: "smooth" });
@@ -201,6 +201,8 @@ function initBot() {
     var again = document.createElement("button"); again.type = "button"; again.className = "opt link"; again.textContent = "Empezar de nuevo";
     again.addEventListener("click", function () { log.innerHTML = ""; paso1(); });
     opts.appendChild(a); opts.appendChild(again);
+    // Lleva el foco al botón de WhatsApp para que se note el siguiente paso
+    var pnl = document.getElementById('chat-panel'); if (!pnl || !pnl.hidden) a.focus({ preventScroll: true });
   }
 
   function recomendar() {
@@ -279,58 +281,166 @@ function initChef(start) {
     var hero = document.querySelector(".hero");
     var mostrar = function () {
       if (yaVisto() || !panel.hidden) return;
-      if (!hero || window.pageYOffset > hero.offsetHeight * 0.6) { tip.hidden = false; window.removeEventListener("scroll", mostrar); }
+      if (!hero || window.pageYOffset > hero.offsetHeight * 0.6) {
+        tip.hidden = false; window.removeEventListener("scroll", mostrar);
+        // El globo se va solo a los 6 segundos o al llegar al pie, para no tapar precios
+        setTimeout(visto, 6000);
+        window.addEventListener("scroll", alPie, { passive: true });
+      }
+    };
+    var alPie = function () {
+      if (tip.hidden) { window.removeEventListener("scroll", alPie); return; }
+      if (window.pageYOffset + window.innerHeight > document.documentElement.scrollHeight - 400) visto();
     };
     window.addEventListener("scroll", mostrar, { passive: true });
   }
 }
 
-/* ---- Movimiento al bajar ----
-   1) Las fotos aparecen rápido al entrar en pantalla (el texto no se anima).
-   2) Las fotos se desplazan un poco dentro de su marco al bajar (parallax).
-   3) La portada se funde y se mueve más lento que el resto.
-   Si el celular tiene activado "reducir movimiento", no se anima nada. */
+/* ---- Movimiento (v12) ----
+   Todo responde al scroll, al dedo o al mouse; nada parpadea ni hace esperar:
+   1) Tiras de fotos: la del centro queda de frente y las de los lados giran en 3D (al deslizar).
+   2) Atajos del catálogo y fotos: se inclinan siguiendo el mouse (solo en computador).
+   3) Tortas: carrusel 3D que se gira arrastrando o con las flechas.
+   4) Bandeja de postres en 3D en la portada (js/bandeja3d.js), se carga después de la página.
+   Con "reducir movimiento" activado no se anima nada. */
 function initMotion() {
+  // El carrusel de tortas y la bandeja 3D se mueven solo cuando la persona los toca,
+  // así que funcionan siempre (también con "reducir movimiento", que Windows activa
+  // cuando se apagan los efectos de animación). La bandeja queda quieta hasta que la giran.
+  var ring = initRing();
+  cargar3D();
   var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  if ((mq && mq.matches) || !("IntersectionObserver" in window)) return;
-  var root = document.documentElement;
+  if (mq && mq.matches) return;
+  document.documentElement.classList.add("m3d");
+  var fino = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-  // Solo las fotos aparecen al entrar en pantalla (rápido y sin retraso escalonado).
-  // Títulos, textos, tarjetas y precios se muestran de inmediato para no hacer esperar.
-  $$(".gallery .ph").forEach(function (el) { el.setAttribute("data-fx", ""); });
-  root.classList.add("anim");
-
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px 10% 0px", threshold: 0 });
-  $$("[data-fx]").forEach(function (el) { io.observe(el); });
-
-  // Parallax: se calcula una vez por cuadro, solo con transform (no recarga el celular)
-  var fotos = $$(".gallery .ph"), hero = document.querySelector(".hero");
-  var heroBg = hero && hero.querySelector(".hero-bg"), heroTxt = hero && hero.querySelector(".wrap");
-  var pend = false;
-  function frame() {
-    pend = false;
-    var vh = window.innerHeight;
-    fotos.forEach(function (ph) {
-      var r = ph.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      var t = ((r.top + r.height / 2) - vh / 2) / vh; // -0.5 (arriba) a 0.5 (abajo)
-      ph.querySelector("img").style.setProperty("--py", (t * -24).toFixed(1) + "px");
-    });
-    if (hero) {
-      var y = window.pageYOffset, hh = hero.offsetHeight;
-      if (y < hh) {
-        heroBg.style.setProperty("--hy", (y * 0.35).toFixed(1) + "px");
-        heroTxt.style.setProperty("--ht", (y * 0.15).toFixed(1) + "px");
-        heroTxt.style.setProperty("--ho", Math.max(0, 1 - y / (hh * 0.85)).toFixed(3));
-      }
+  // Tiras de fotos tipo "carrusel de portadas"
+  $$(".tira").forEach(function (tira) {
+    var fotos = $$(".foto", tira), pend = false;
+    function frame() {
+      pend = false;
+      var r = tira.getBoundingClientRect(), cx = r.left + r.width / 2;
+      fotos.forEach(function (f) {
+        var b = f.getBoundingClientRect();
+        var d = Math.max(-1, Math.min(1, ((b.left + b.width / 2) - cx) / (r.width / 2)));
+        f.style.setProperty("--ry", (d * -28).toFixed(1) + "deg");
+        f.style.setProperty("--fs", (1 - Math.abs(d) * 0.08).toFixed(3));
+      });
     }
+    function pedir() { if (!pend) { pend = true; requestAnimationFrame(frame); } }
+    tira.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir, { passive: true });
+    frame();
+  });
+
+  // El carrusel de tortas se endereza cuando está al centro de la pantalla
+  if (ring) {
+    var pr = false;
+    window.addEventListener("scroll", function () {
+      if (!pr) { pr = true; requestAnimationFrame(function () { pr = false; ring.scroll(window.innerHeight); }); }
+    }, { passive: true });
+    ring.scroll(window.innerHeight);
   }
-  function onScroll() { if (!pend) { pend = true; requestAnimationFrame(frame); } }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-  frame();
+
+  if (fino) {
+    $$(".tile").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--hx", (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(1) + "deg");
+        el.style.setProperty("--hy", (-((e.clientY - r.top) / r.height - 0.5) * 14).toFixed(1) + "deg");
+      });
+      el.addEventListener("pointerleave", function () { el.style.setProperty("--hx", "0deg"); el.style.setProperty("--hy", "0deg"); });
+    });
+  }
+}
+
+/* ---- Packs: botones con la cantidad de personas; se ve un pack a la vez ----
+   Sin JS se ven todos los packs uno debajo del otro. */
+function initPacks() {
+  var box = document.querySelector(".pk"), bar = box && box.querySelector(".pk-tabs");
+  if (!box || !bar) return;
+  var tabs = $$(".pk-tab", bar), panels = $$(".pack", box);
+  if (!tabs.length || tabs.length !== panels.length) return;
+  box.classList.add("pk-on"); bar.hidden = false;
+  function elegir(i, foco) {
+    tabs.forEach(function (t, k) {
+      var on = k === i;
+      t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
+      if (on) { panels[k].classList.remove("entra"); void panels[k].offsetWidth; panels[k].classList.add("entra"); }
+    });
+    if (foco) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { elegir(i); });
+    t.addEventListener("keydown", function (e) {
+      var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (n) { e.preventDefault(); elegir((i + n + tabs.length) % tabs.length, true); }
+    });
+  });
+  elegir(0);
+}
+
+/* ---- Carrusel 3D de tortas ----
+   Las 6 fotos se ponen en un anillo. Se gira con las flechas, arrastrando, y un poco al bajar. */
+function initRing() {
+  var g = document.querySelector(".gallery.tortas"), ctrl = document.querySelector(".ring-ctrl");
+  if (!g || !ctrl) return null;
+  var items = $$(".ph", g), n = items.length; if (n < 3) return null;
+  var paso = 360 / n, inner = document.createElement("div");
+  inner.className = "ring-in";
+  items.forEach(function (it) { inner.appendChild(it); });
+  g.appendChild(inner); g.classList.add("ring-on"); ctrl.hidden = false;
+  var radio = 0, meta = 0, actual = 0, extra = 0, anim = null;
+
+  function medir() {
+    var w = inner.offsetWidth;
+    radio = Math.round((w / 2 + 14) / Math.tan(Math.PI / n));
+    items.forEach(function (it, i) { it.style.transform = "rotateY(" + (i * paso) + "deg) translateZ(" + radio + "px)"; });
+    pintar();
+  }
+  function pintar() {
+    var total = actual + extra;
+    inner.style.transform = "translateZ(" + (-radio) + "px) rotateY(" + total.toFixed(2) + "deg)";
+    items.forEach(function (it, i) {
+      var a = (i * paso + total) * Math.PI / 180;
+      it.style.setProperty("--dim", ((1 - Math.cos(a)) * 0.35).toFixed(2));
+    });
+  }
+  function animar() {
+    actual += (meta - actual) * 0.14;
+    if (Math.abs(meta - actual) < 0.05) { actual = meta; anim = null; } else anim = requestAnimationFrame(animar);
+    pintar();
+  }
+  function ir(m) { meta = m; if (!anim) anim = requestAnimationFrame(animar); }
+  $$("[data-ring]", ctrl).forEach(function (b) {
+    b.addEventListener("click", function () { ir(Math.round(meta / paso) * paso - Number(b.dataset.ring) * paso); });
+  });
+  // Arrastrar con el dedo o el mouse (el scroll vertical del celular sigue funcionando)
+  var x0 = null, m0 = 0;
+  g.addEventListener("pointerdown", function (e) { x0 = e.clientX; m0 = meta; g.classList.add("drag"); try { g.setPointerCapture(e.pointerId); } catch (x) {} });
+  g.addEventListener("pointermove", function (e) { if (x0 === null) return; ir(m0 + (e.clientX - x0) * 0.35); });
+  function soltar() { if (x0 === null) return; x0 = null; g.classList.remove("drag"); ir(Math.round(meta / paso) * paso); }
+  g.addEventListener("pointerup", soltar); g.addEventListener("pointercancel", soltar);
+  window.addEventListener("resize", medir, { passive: true });
+  medir();
+  return {
+    scroll: function (vh) {
+      var r = g.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      extra = -(((r.top + r.height / 2) - vh / 2) / vh) * 40; // se endereza cuando las tortas están al centro
+      pintar();
+    }
+  };
+}
+
+/* ---- Postres 3D: se cargan cuando la página ya terminó de cargar, y solo si el equipo puede ---- */
+function cargar3D() {
+  var c = document.querySelector(".stage-3d"); if (!c) return;
+  var con = navigator.connection; if (con && con.saveData) return;
+  try { var gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; } catch (e) { return; }
+  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/bandeja3d.js?v=14"; document.body.appendChild(s); }
+  if (document.readyState === "complete") setTimeout(go, 150); else window.addEventListener("load", function () { setTimeout(go, 150); });
 }
 
 /* ---- Botones flotantes: en celular se esconden al bajar y vuelven al subir ---- */
@@ -347,7 +457,7 @@ function initFab() {
 }
 
 function boot() {
-  safe(initLinks, "initLinks"); safe(initReviews, "initReviews"); safe(initConsent, "initConsent"); safe(initSmooth, "initSmooth"); safe(initMenu, "initMenu"); safe(initBot, "initBot"); safe(initMotion, "initMotion"); safe(initFab, "initFab");
+  safe(initLinks, "initLinks"); safe(initReviews, "initReviews"); safe(initConsent, "initConsent"); safe(initSmooth, "initSmooth"); safe(initMenu, "initMenu"); safe(initBot, "initBot"); safe(initPacks, "initPacks"); safe(initMotion, "initMotion"); safe(initFab, "initFab");
   document.documentElement.classList.add("is-ready");
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
