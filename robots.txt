@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://REEMPLAZAR-DOMINIO/sitemap.xml
+Sitemap: https://dulceemy.netlify.app/sitemap.xml

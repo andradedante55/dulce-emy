@@ -232,3 +232,17 @@ mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
 .chat-x:hover{background:rgba(255,255,255,.12)}
 .chat-open .chef,.chat-open .float{display:none}
 @media(prefers-reduced-motion:reduce){.chef-btn{transition:none}}
+
+/* 16. Correcciones de revisión (dic 2026) */
+/* 404: el footer queda abajo aunque haya poco contenido */
+body.nf{min-height:100vh;display:flex;flex-direction:column}
+body.nf main{flex:1}
+/* Reseñas: sin barra gris, tarjetas de la misma altura */
+.rv-track{scrollbar-width:none;align-items:stretch}
+.rv-track::-webkit-scrollbar{display:none}
+.rv{display:grid;place-items:center;height:230px}
+.rv img{width:auto;max-width:100%;max-height:214px;object-fit:contain}
+/* Botones flotantes: en celular se esconden al bajar y vuelven al subir, para no tapar el texto */
+.float,.chef{transition:transform .3s var(--ease),opacity .3s}
+@media(max-width:719px){.fab-quiet .float,.fab-quiet .chef{transform:translateX(calc(100% + 1.5rem));opacity:0;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.float,.chef{transition:none}}

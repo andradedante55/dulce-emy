@@ -11,8 +11,15 @@ function initLinks() { $$("a[data-wa],a[data-ext]").forEach(function (a) { a.tar
 
 function initReviews() {
   var t = document.querySelector(".rv-track"); if (!t) return;
+  var cards = $$(".rv", t); if (!cards.length) return;
+  function pos(c) { return c.offsetLeft - cards[0].offsetLeft; }
+  function porPaso() { return Math.max(1, Math.floor(t.clientWidth / (cards[0].offsetWidth + 14))); }
+  function actual() { var i = 0; cards.forEach(function (c, k) { if (pos(c) <= t.scrollLeft + 2) i = k; }); return i; }
   $$(".rv-btn").forEach(function (b) {
-    b.addEventListener("click", function () { t.scrollBy({ left: Number(b.dataset.rv) * (t.clientWidth * 0.85), behavior: "smooth" }); });
+    b.addEventListener("click", function () {
+      var i = Math.min(cards.length - 1, Math.max(0, actual() + Number(b.dataset.rv) * porPaso()));
+      t.scrollTo({ left: pos(cards[i]), behavior: "smooth" });
+    });
   });
 }
 
@@ -108,29 +115,36 @@ function initMenu() {
 function initBot() {
   var box = document.querySelector("[data-chat]"); if (!box) return;
   var log = box.querySelector(".chat-log"), opts = box.querySelector(".chat-opts");
-  var WA = "https://wa.me/56950543031?text=";
+  var WA = "https://api.whatsapp.com/send?phone=56950543031&text=";
   var MONTAJE_MIN = 150000; // compra mínima para el servicio de montaje
 
-  // Leer los packs desde el HTML: "6 a 10 personas" -> hasta 10
+  // Leer los packs desde el HTML: "6 a 10 personas" -> de 6 a 10
   var packs = $$(".pack").map(function (el) {
     var t = el.querySelector("h3").textContent.trim();
     var nums = t.match(/\d+/g) || ["0"];
     var precio = el.querySelector(".price").textContent.trim();
-    return { nombre: "Pack " + t, max: Number(nums[nums.length - 1]), precio: precio,
+    return { nombre: "Pack " + t, min: Number(nums[0]), max: Number(nums[nums.length - 1]), precio: precio,
              valor: Number(precio.replace(/\D/g, "")), detalle: el.querySelector("p").textContent.trim() };
   }).sort(function (a, b) { return a.max - b.max; });
   if (!packs.length) return;
 
-  // Sugerencias extra según preferencia y tipo de evento (productos y precios de la carta)
+  // Sugerencias según preferencia y tipo de evento (productos y precios de la carta).
+  // "k" es una palabra del producto: si el pack ya lo trae, no se sugiere.
   var EXTRA = {
-    dulce: ["Shots de postre (24 unidades, desde $28.000)", "Mix dulce premium (50 unidades, $25.000)"],
-    salado: ["Mini churrasco (30 unidades, $30.000)", "Canapés premium (50 unidades, $30.000)"]
+    "Más dulce": [{ t: "Shots de postre (24 unidades, desde $28.000)", k: "shots de postre" }, { t: "Mix dulce premium (50 unidades, $25.000)", k: "mix dulce premium" }],
+    "Más salado": [{ t: "Mini churrasco (30 unidades, $30.000)", k: "churrasco" }, { t: "Canapés premium (50 unidades, $30.000)", k: "canapés premium" }]
   };
   var EVENTO = {
-    "Cumpleaños": "Cake pop personalizado (20 unidades, $18.000) o cupcakes con toppers (20 unidades, $17.000)",
-    "Baby shower": "Cake pop personalizado (20 unidades, $18.000) o cupcakes con crema de color (20 unidades, $14.000)",
-    "Reunión o trabajo": "Mini sándwiches como mechada premium (30 unidades, $35.000) o mini brioche de ave (30 unidades, $33.000)",
-    "Otro": ""
+    "Cumpleaños": [{ t: "Cake pop personalizado (20 unidades, $18.000)" }, { t: "Cupcake con toppers y crema de color (20 unidades, $17.000)" }],
+    "Baby shower": [{ t: "Cake pop personalizado (20 unidades, $18.000)" }, { t: "Cupcake con crema de color (20 unidades, $14.000)" }],
+    "Reunión o trabajo": [{ t: "Mechada premium (30 unidades, $35.000)", k: "mechada" }, { t: "Mini brioche de ave (30 unidades, $33.000)", k: "brioche" }],
+    "Otro": []
+  };
+  // Para grupos menores al pack más chico: pedidos sueltos de la carta
+  var CHICOS = {
+    "Más dulce": ["Mix dulce (50 unidades, $18.000)", "Cake pop (20 unidades, $14.000)"],
+    "Más salado": ["Tapaditos (30 unidades, $20.000)", "Canapés simples (50 unidades, $19.000)"],
+    "Dulce y salado": ["Tapaditos (30 unidades, $20.000)", "Mix dulce (50 unidades, $18.000)"]
   };
   var r = {};
 
@@ -165,7 +179,7 @@ function initBot() {
       e.preventDefault();
       var n = Math.round(Number(f.querySelector("input").value));
       if (!n || n < 1) return;
-      say(n + " personas", true); r.personas = n; paso3();
+      say(n + (n === 1 ? " persona" : " personas"), true); r.personas = n; paso3();
     });
     opts.appendChild(f);
     if (box.dataset.started) f.querySelector("input").focus({ preventScroll: true });
@@ -179,31 +193,8 @@ function initBot() {
     choices(["Sí, con montaje", "No, solo los productos"], function (v) { r.montaje = v.indexOf("Sí") === 0; recomendar(); });
   }
 
-  function recomendar() {
-    var n = r.personas, pack = null, i;
-    for (i = 0; i < packs.length; i++) { if (packs[i].max >= n) { pack = packs[i]; break; } }
-    var grande = !pack; if (grande) pack = packs[packs.length - 1];
-
-    var html = "Para <b>" + esc(r.evento.toLowerCase()) + "</b> con <b>" + n + " personas</b> te recomiendo:" +
-      '<span class="rec"><strong>' + esc(pack.nombre) + " · " + esc(pack.precio) + "</strong>" + esc(pack.detalle) + "</span>";
-    if (grande) html += "Como son más de " + pack.max + " personas, este pack es la base y te armamos una cotización a medida con más cantidad.<br>";
-
-    var extras = [];
-    if (r.gusto === "Más dulce") extras = extras.concat(EXTRA.dulce);
-    if (r.gusto === "Más salado") extras = extras.concat(EXTRA.salado);
-    if (EVENTO[r.evento]) extras.push(EVENTO[r.evento]);
-    if (extras.length) html += "Para complementar, puedes sumar:<ul><li>" + extras.map(esc).join("</li><li>") + "</li></ul>";
-
-    if (r.montaje) {
-      html += pack.valor >= MONTAJE_MIN
-        ? "Montaje: desde $80.000 adicional."
-        : "Montaje: desde $80.000, con compra mínima de $150.000. Este pack no llega al mínimo, así que te conviene sumar algún extra.";
-    }
-    say(html);
-
-    var txt = "¡Hola, Dulce emy! 😊 Usé el asistente de la web. Evento: " + r.evento + ". Personas: " + n +
-      ". Preferencia: " + r.gusto + ". Montaje: " + (r.montaje ? "sí" : "no") + ". Me interesa el " + pack.nombre +
-      " (" + pack.precio + "). ¿Me ayudan a cotizar?";
+  function lista(items) { return items.length ? "<ul><li>" + items.map(esc).join("</li><li>") + "</li></ul>" : ""; }
+  function botones(txt) {
     clear();
     var a = document.createElement("a"); a.className = "btn"; a.href = WA + encodeURIComponent(txt);
     a.target = "_blank"; a.rel = "noopener"; a.textContent = "Pedir por WhatsApp";
@@ -212,10 +203,46 @@ function initBot() {
     opts.appendChild(a); opts.appendChild(again);
   }
 
-  // Se muestra la nueva respuesta al final del chat
+  function recomendar() {
+    var n = r.personas, base = "¡Hola, Dulce emy! 😊 Usé el asistente de la web. Evento: " + r.evento + ". Personas: " + n +
+      ". Preferencia: " + r.gusto + ". Montaje: " + (r.montaje ? "sí" : "no") + ". ";
+
+    // Menos personas que el pack más chico: no se recomienda un pack
+    if (n < packs[0].min) {
+      var html = "Para <b>" + n + (n === 1 ? " persona" : " personas") + "</b> no tenemos pack, porque el más chico es de " + packs[0].min + " a " + packs[0].max +
+        " personas. Pero armamos pedidos a medida. Por ejemplo:" + lista(CHICOS[r.gusto]);
+      if (r.montaje) html += "El servicio de montaje pide una compra mínima de $150.000, así que para un evento de este tamaño no aplica.";
+      say(html);
+      botones(base + "Quiero cotizar un pedido a medida.");
+      return;
+    }
+
+    var pack = null, i;
+    for (i = 0; i < packs.length; i++) { if (packs[i].max >= n) { pack = packs[i]; break; } }
+    var grande = !pack; if (grande) pack = packs[packs.length - 1];
+    var det = pack.detalle.toLowerCase();
+
+    var html2 = "Para <b>" + esc(r.evento.toLowerCase()) + "</b> con <b>" + n + " personas</b> te recomiendo:" +
+      '<span class="rec"><strong>' + esc(pack.nombre) + " · " + esc(pack.precio) + "</strong>" + esc(pack.detalle) + "</span>";
+    if (grande) html2 += "Como son más de " + pack.max + " personas, este pack es la base y te armamos una cotización a medida con más cantidad.<br>";
+
+    // Sugerencias que el pack todavía no trae
+    var extras = (EXTRA[r.gusto] || []).concat(EVENTO[r.evento] || []).filter(function (x) { return !x.k || det.indexOf(x.k) === -1; }).slice(0, 3);
+    if (extras.length) html2 += "Para complementar, puedes sumar:" + lista(extras.map(function (x) { return x.t; }));
+    if (r.gusto !== "Dulce y salado") html2 += "Los packs vienen armados. Si quieres que quede " + r.gusto.toLowerCase() + ", cambiamos parte de la mezcla: lo conversamos por WhatsApp.<br>";
+
+    if (r.montaje) {
+      html2 += pack.valor >= MONTAJE_MIN
+        ? "Montaje: desde $80.000 adicional."
+        : "Montaje: desde $80.000, con compra mínima de $150.000. Este pack no llega al mínimo, así que te conviene sumar algún extra.";
+    }
+    say(html2);
+    botones(base + "Me interesa el " + pack.nombre + " (" + pack.precio + "). ¿Me ayudan a cotizar?");
+  }
+
+  // La respuesta nueva se ve completa: si es larga, se muestra desde su comienzo
   new MutationObserver(function () {
     var m = log.lastElementChild; if (!m) return;
-    // Si la respuesta es larga, se muestra desde su comienzo; si no, se baja hasta el final
     log.scrollTop = m.offsetHeight > log.clientHeight - 24 ? m.offsetTop - 12 : log.scrollHeight;
   }).observe(log, { childList: true });
   box.dataset.started = "1";
@@ -306,8 +333,21 @@ function initMotion() {
   frame();
 }
 
+/* ---- Botones flotantes: en celular se esconden al bajar y vuelven al subir ---- */
+function initFab() {
+  var root = document.documentElement, last = window.pageYOffset, pend = false;
+  function frame() {
+    pend = false;
+    var y = window.pageYOffset, dy = y - last; last = y;
+    var alFinal = y + window.innerHeight > root.scrollHeight - 500;
+    if (y < 300 || alFinal || dy < -2) root.classList.remove("fab-quiet");
+    else if (dy > 2) root.classList.add("fab-quiet");
+  }
+  window.addEventListener("scroll", function () { if (!pend) { pend = true; requestAnimationFrame(frame); } }, { passive: true });
+}
+
 function boot() {
-  safe(initLinks, "initLinks"); safe(initReviews, "initReviews"); safe(initConsent, "initConsent"); safe(initSmooth, "initSmooth"); safe(initMenu, "initMenu"); safe(initBot, "initBot"); safe(initMotion, "initMotion");
+  safe(initLinks, "initLinks"); safe(initReviews, "initReviews"); safe(initConsent, "initConsent"); safe(initSmooth, "initSmooth"); safe(initMenu, "initMenu"); safe(initBot, "initBot"); safe(initMotion, "initMotion"); safe(initFab, "initFab");
   document.documentElement.classList.add("is-ready");
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
