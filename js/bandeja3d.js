@@ -137,7 +137,7 @@ function iniciar() {
   [cereza, () => macaron(0xffcf4a, 0x6b3b2a), cereza, () => macaron(0xf6a6c1, 0xfff3ea), () => dona(0xf6a6c1)].forEach((f, i, arr) => {
     const o = f(), a = i / arr.length * Math.PI * 2;
     o.scale.setScalar(0.5);
-    o.position.set(Math.cos(a) * 3.1, -0.6 + Math.sin(a * 2) * 0.9, Math.sin(a) * 3.1);
+    o.position.set(Math.cos(a) * 2.7, -0.6 + Math.sin(a * 2) * 0.7, Math.sin(a) * 2.7);
     o.userData.giro = azar(0.6, 1.4);
     orbita.add(o);
   });
@@ -149,7 +149,7 @@ function iniciar() {
     renderer.setSize(w, h, false);
     camara.aspect = w / h;
     // Aleja la cámara si el espacio es angosto, para que la bandeja entre completa
-    const base = w < 600 ? 8.6 : 10.5;
+    const base = w < 600 ? 9.4 : 11.2;
     const dist = camara.aspect < 1 ? base / Math.max(camara.aspect, 0.7) : base;
     camara.position.set(0, 2.4, dist);
     camara.updateProjectionMatrix();

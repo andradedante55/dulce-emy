@@ -201,6 +201,8 @@ function initBot() {
     var again = document.createElement("button"); again.type = "button"; again.className = "opt link"; again.textContent = "Empezar de nuevo";
     again.addEventListener("click", function () { log.innerHTML = ""; paso1(); });
     opts.appendChild(a); opts.appendChild(again);
+    // Lleva el foco al botón de WhatsApp para que se note el siguiente paso
+    var pnl = document.getElementById('chat-panel'); if (!pnl || !pnl.hidden) a.focus({ preventScroll: true });
   }
 
   function recomendar() {
@@ -279,7 +281,16 @@ function initChef(start) {
     var hero = document.querySelector(".hero");
     var mostrar = function () {
       if (yaVisto() || !panel.hidden) return;
-      if (!hero || window.pageYOffset > hero.offsetHeight * 0.6) { tip.hidden = false; window.removeEventListener("scroll", mostrar); }
+      if (!hero || window.pageYOffset > hero.offsetHeight * 0.6) {
+        tip.hidden = false; window.removeEventListener("scroll", mostrar);
+        // El globo se va solo a los 6 segundos o al llegar al pie, para no tapar precios
+        setTimeout(visto, 6000);
+        window.addEventListener("scroll", alPie, { passive: true });
+      }
+    };
+    var alPie = function () {
+      if (tip.hidden) { window.removeEventListener("scroll", alPie); return; }
+      if (window.pageYOffset + window.innerHeight > document.documentElement.scrollHeight - 400) visto();
     };
     window.addEventListener("scroll", mostrar, { passive: true });
   }
@@ -428,7 +439,7 @@ function cargar3D() {
   var c = document.querySelector(".stage-3d"); if (!c) return;
   var con = navigator.connection; if (con && con.saveData) return;
   try { var gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; } catch (e) { return; }
-  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/bandeja3d.js?v=12"; document.body.appendChild(s); }
+  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/bandeja3d.js?v=13"; document.body.appendChild(s); }
   if (document.readyState === "complete") setTimeout(go, 150); else window.addEventListener("load", function () { setTimeout(go, 150); });
 }
 

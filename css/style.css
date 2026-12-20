@@ -103,7 +103,7 @@ nav#menu a:hover{color:var(--fresa)}
 .tile:hover img{transform:scale(1.06)}
 .t-packs{background:var(--manjar);color:var(--choco);flex-direction:column;align-items:flex-start;justify-content:space-between}
 .t-packs::after{display:none}
-.t-packs small{color:var(--suave)}
+.t-packs small{color:var(--choco)}
 .tile-num{font:400 2.6rem/1 var(--tit)!important;padding-bottom:0!important}
 @media(min-width:900px){.tiles{grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:-4rem}.tile{min-height:210px}}
 
@@ -136,7 +136,7 @@ nav#menu a:hover{color:var(--fresa)}
 /* 7. Tortas: bloque pistacho con carrusel 3D */
 .tortas-sec{background:var(--pista);padding:4rem 0;overflow:hidden}
 .tortas-sec h2{color:var(--choco)}
-.tortas-sec .lead{color:var(--choco2)}
+.tortas-sec .lead{color:var(--choco)}
 .gallery.tortas{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-bottom:1.5rem}
 .gallery.tortas .ph{aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid var(--choco)}
 .gallery.tortas .ph img{width:100%;height:100%;object-fit:cover}
@@ -163,6 +163,8 @@ nav#menu a:hover{color:var(--fresa)}
 @media(min-width:760px){.packs{grid-template-columns:repeat(2,1fr)}}
 .pack{background:#fff;border:3px solid var(--choco);border-radius:20px;padding:1.4rem;box-shadow:0 6px 0 var(--choco);display:flex;flex-direction:column;gap:.8rem}
 .pack h3{font-size:1.8rem;color:var(--fresa)}
+.pack .pk-precio{flex:none;margin:-.4rem 0 0;font:400 1.6rem/1 var(--tit);color:var(--choco)}
+.pk-on .pack .pk-precio{font-size:clamp(1.6rem,4vw,2.2rem)}
 .pack p{flex:1}
 .pack .btn{align-self:flex-start}
 /* Con JS: un solo pack grande a la vista */
@@ -201,7 +203,7 @@ nav#menu a:hover{color:var(--fresa)}
 /* 10. Reseñas: muro de capturas sobre nude */
 .resenas{background:var(--manjar);padding:4rem 0 3rem}
 .resenas h2{color:var(--choco);font-size:clamp(2rem,6vw,3.4rem)}
-.resenas .lead{color:var(--choco2)}
+.resenas .lead{color:var(--choco)}
 .muro{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem max(1.25rem,calc((100% - 1180px)/2)) 1.6rem;align-items:center;scrollbar-width:none}
 .muro::-webkit-scrollbar{display:none}
 .rv{flex:0 0 min(78vw,300px);margin:0;scroll-snap-align:center;background:#fff;border:3px solid var(--choco);border-radius:14px;padding:.5rem;box-shadow:0 6px 0 var(--choco);transform:rotate(var(--rz,0deg))}
@@ -228,7 +230,8 @@ footer :focus-visible{outline-color:#fff}
 /* 12. Botón de WhatsApp flotante (se esconde al bajar en celular) */
 .float{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:.5rem;background:#25d366;color:#073b1f;font-weight:800;padding:.9rem 1.3rem;border-radius:99px;box-shadow:0 4px 0 #128c3e}
 .wa-ico{width:24px;height:24px;flex:none}
-@media(max-width:719px){.float{width:56px;height:56px;padding:0;justify-content:center}.wa-ico{width:28px;height:28px}.wa-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* v13: botón redondo en todos los tamaños, para no tapar precios (el texto queda para lectores de pantalla) */
+.float{width:56px;height:56px;padding:0;justify-content:center}.wa-ico{width:28px;height:28px}.wa-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .float,.chef{transition:transform .3s var(--ease),opacity .3s}
 @media(max-width:719px){.fab-quiet .float,.fab-quiet .chef{transform:translateX(calc(100% + 1.5rem));opacity:0;pointer-events:none}}
 
@@ -260,7 +263,7 @@ footer :focus-visible{outline-color:#fff}
 
 /* 15. Asistente flotante con chefcita (arriba del botón de WhatsApp) */
 .chef{position:fixed;right:1rem;bottom:calc(1rem + 68px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:.6rem}
-@media(min-width:720px){.chef{bottom:calc(1rem + 64px + env(safe-area-inset-bottom,0px))}}
+
 .chef[hidden],.chef-tip[hidden],.chat-panel[hidden]{display:none}
 .chef-btn{width:60px;height:60px;padding:0;border-radius:50%;border:2px solid var(--blush);background:#fff;box-shadow:0 6px 18px rgba(74,55,51,.25);cursor:pointer;display:grid;place-items:center;transition:transform .2s var(--ease)}
 .chef-btn:hover{transform:translateY(-2px)}
@@ -308,3 +311,17 @@ body.nf main{flex:1}
 .nos-grande{font:400 clamp(1.8rem,5vw,2.6rem)/1.1 var(--tit);color:var(--fresa)}
 .nos-firma{margin-top:1rem;font-weight:800;color:var(--choco2)}
 @media(min-width:900px){.nos-in{grid-template-columns:1.2fr 1fr;gap:4rem}}
+
+/* ---- 17. v13: espacio para los botones flotantes y página de privacidad ---- */
+/* En pantallas medianas el contenido se angosta un poco para que el WhatsApp
+   y el asistente (abajo a la derecha) no tapen precios. */
+@media(min-width:720px) and (max-width:1339px){main .wrap,footer .wrap{width:min(1180px,100% - 2.5rem - 200px)}}
+/* En celular el pie deja aire abajo para la nota de precios */
+@media(max-width:719px){footer{padding-bottom:10rem}}
+footer small a{color:var(--crema)}
+.prose{max-width:68ch;margin:0 auto;padding:4rem 0 5rem}
+.prose h1{font-size:clamp(2.2rem,7vw,3.2rem);color:var(--fresa);margin-bottom:1rem}
+.prose h2{font-size:1.5rem;color:var(--choco);margin:2rem 0 .5rem}
+.prose p,.prose li{margin:.5rem 0}
+.prose ul{padding-left:1.2rem}
+.prose a{color:var(--fresa2);text-decoration:underline}
