@@ -1,7 +1,7 @@
 /* =========================================================
    Dulce emy · v12 "Bandeja en 3D" (diseño nuevo, 20 dic 2026)
-   Idea: colores de pastelería con energía (frutilla, pistacho, manjar y
-   chocolate) en bloques de color completos, letras gruesas y redondas,
+   Idea: los colores de la marca (rosa, café rosado y nude) más pistacho en lo salado y las tortas,
+   en bloques de color completos, letras gruesas y redondas,
    y una bandeja de postres en 3D que se puede girar.
    Fuentes propias en assets/fonts: Lilita One (títulos) y Figtree (texto).
    ========================================================= */
@@ -10,12 +10,14 @@
 
 /* 1. Colores y medidas */
 :root{
-  --fresa:#c81f36;--fresa2:#9e1529;--pista:#cfe8a9;--pista2:#eef6e1;--manjar:#ffcf4a;--manjar2:#e0a91a;
-  --choco:#2e1a16;--choco2:#4a2c25;--crema:#fff7ef;--ink:#2e1a16;--suave:#6b4a42;
+  /* Colores de la marca (los mismos del sitio original): rosa, café rosado, nude y crema.
+     Los nombres "fresa", "manjar" y "choco" quedaron del primer boceto; ahora son tonos nude. */
+  --fresa:#9c625b;--fresa2:#7b5e58;--pista:#cfe8a9;--pista2:#eef6e1;--manjar:#ead9d1;--manjar2:#c9ada3;
+  --choco:#5b4642;--choco2:#7b5e58;--crema:#fcf8f5;--ink:#5b4642;--suave:#7b5e58;
   --tit:"Lilita One","Figtree",system-ui,sans-serif;--txt:"Figtree",system-ui,sans-serif;
   --ease:cubic-bezier(.16,1,.3,1);
   /* Compatibilidad con el asistente (usa estos nombres) */
-  --pink:var(--fresa);--berry:var(--choco2);--blush:#efdcd0;--soft:#fbeee4;--paper:var(--crema);--script:var(--tit);--sans:var(--txt)
+  --pink:var(--fresa);--berry:var(--choco2);--blush:#ead9d1;--soft:#f6ebe5;--paper:var(--crema);--script:var(--tit);--sans:var(--txt)
 }
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:70px}
@@ -70,9 +72,9 @@ nav#menu a:hover{color:var(--fresa)}
 /* 4. Portada: bloque frutilla de borde a borde */
 .hero{background:var(--fresa);color:#fff;padding:2.2rem 0 4.5rem;position:relative}
 .hero-in{display:grid;gap:1.5rem;align-items:center}
-.hero-loc{font-weight:800;color:var(--manjar);margin-bottom:.5rem}
+.hero-loc{font-weight:800;color:#fff;margin-bottom:.5rem}
 .hero h1{font-size:clamp(2.5rem,9.5vw,4.6rem);max-width:13ch}
-.hero-p{max-width:44ch;font-size:1.15rem;margin:1rem 0 1.5rem;color:#ffe9ea}
+.hero-p{max-width:44ch;font-size:1.15rem;margin:1rem 0 1.5rem;color:#fff}
 .hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem}
 .hero .btn{background:var(--manjar);color:var(--choco);box-shadow:0 5px 0 var(--manjar2)}
 .hero .btn:hover{box-shadow:0 3px 0 var(--manjar2)}
@@ -83,7 +85,7 @@ nav#menu a:hover{color:var(--fresa)}
 .stage-3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease-out;touch-action:pan-y;cursor:grab}
 .stage.con-3d .stage-3d{opacity:1}
 .stage.con-3d .stage-foto{display:none}
-.stage-hint{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:.9rem;font-weight:700;color:#ffe9ea}
+.stage-hint{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:.9rem;font-weight:700;color:#fff}
 @media(min-width:900px){
   .hero{padding:3rem 0 6rem}
   .hero-in{grid-template-columns:1fr 1fr;min-height:min(70vh,600px)}
@@ -129,6 +131,7 @@ nav#menu a:hover{color:var(--fresa)}
 .grupo b i{font-style:normal;font-weight:600;color:var(--suave);font-size:.85em}
 .cat-salado{background:var(--pista2)}
 .cat-salado h2{color:#3f6b1f}
+.cat-salado .grupo b,.cat-salado .grupo .nota{color:var(--fresa2)}
 
 /* 7. Tortas: bloque pistacho con carrusel 3D */
 .tortas-sec{background:var(--pista);padding:4rem 0;overflow:hidden}
@@ -193,7 +196,7 @@ nav#menu a:hover{color:var(--fresa)}
   .mont-fotos img:nth-child(2){bottom:2rem;right:0;transform:rotate(3deg)}
   .mont-fotos .gnote{position:absolute;bottom:-.5rem;left:0}}
 
-/* 10. Reseñas: muro de capturas sobre amarillo manjar */
+/* 10. Reseñas: muro de capturas sobre nude */
 .resenas{background:var(--manjar);padding:4rem 0 3rem}
 .resenas h2{color:var(--choco);font-size:clamp(2rem,6vw,3.4rem)}
 .resenas .lead{color:var(--choco2)}
@@ -208,7 +211,7 @@ nav#menu a:hover{color:var(--fresa)}
 /* 11. Cierre frutilla y pie */
 .final{background:var(--fresa);color:#fff;padding:4.5rem 0;text-align:center}
 .final h2{font-size:clamp(2.6rem,10vw,5rem)}
-.final .lead{color:#ffe9ea;margin:.8rem auto 1.8rem}
+.final .lead{color:#fff;margin:.8rem auto 1.8rem}
 .final-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
 .final-ig{margin-top:1.4rem;font-weight:600}
 .final-ig a{text-decoration:underline;display:inline-flex;min-height:44px;align-items:center}

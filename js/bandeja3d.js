@@ -24,10 +24,10 @@ function iniciar() {
   const camara = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const MIRA = new THREE.Vector3(0, -0.15, 0);
 
-  // Luz de vitrina: cielo cálido, foco blanco desde arriba y un rebote rosado (el fondo es frutilla)
-  escena.add(new THREE.HemisphereLight(0xfff4ea, 0x7a1424, 1.6));
+  // Luz de vitrina: cielo cálido, foco blanco desde arriba y un rebote rosado (el fondo es rosa)
+  escena.add(new THREE.HemisphereLight(0xfff4ea, 0x5b4642, 1.6));
   const foco = new THREE.DirectionalLight(0xffffff, 2.6); foco.position.set(3, 7, 6); escena.add(foco);
-  const rebote = new THREE.DirectionalLight(0xff8a96, 1.1); rebote.position.set(-5, -1, 3); escena.add(rebote);
+  const rebote = new THREE.DirectionalLight(0xf2c6c0, 1.1); rebote.position.set(-5, -1, 3); escena.add(rebote);
 
   /* ---------- Materiales y piezas ---------- */
   const mat = (color, rough = 0.55, brillo = 0) =>
@@ -94,7 +94,7 @@ function iniciar() {
   }
 
   /* ---------- La bandeja de dos pisos ---------- */
-  const losa = mat(0xfff3e6, 0.25, 1), oro = mat(0xe0a91a, 0.3, 0.8);
+  const losa = mat(0xfff3e6, 0.25, 1), oro = mat(0xc9a27e, 0.3, 0.8);
   const bandeja = new THREE.Group();
   function plato(radio, y) {
     const p = new THREE.Mesh(new THREE.CylinderGeometry(radio, radio * 0.96, 0.12, 64), losa); p.position.y = y;
@@ -114,12 +114,12 @@ function iniciar() {
     obj.rotation.y = -ang + azar(-0.4, 0.4);
     bandeja.add(obj);
   }
-  const ABAJO = [() => macaron(0xf2b8c0, 0xfff3ea), () => cupcake(0xc81f36, 0xfff3ea), () => dona(0xf6a6c1), () => macaron(0xcfe8a9, 0xfff3ea),
+  const ABAJO = [() => macaron(0xf2b8c0, 0xfff3ea), () => cupcake(0x9c625b, 0xfff3ea), () => dona(0xf6a6c1), () => macaron(0xcfe8a9, 0xfff3ea),
                  () => cupcake(0x2e1a16, 0xffd9de), () => dona(0x5a2e22), () => macaron(0xffcf4a, 0x6b3b2a), () => cupcake(0xcfe8a9, 0xfff3ea)];
   ABAJO.forEach((f, i) => poner(f(), i / ABAJO.length * Math.PI * 2, 1.62, piso1, 0.52));
   const ARRIBA_P = [() => macaron(0xf6a6c1, 0xfff3ea), () => dona(0xfff3e0), () => macaron(0xcfe8a9, 0x6b3b2a)];
   ARRIBA_P.forEach((f, i) => poner(f(), i / 3 * Math.PI * 2 + 0.5, 0.82, piso2, 0.45));
-  poner(cupcake(0xc81f36, 0xfff3ea), 0, 0, piso2, 0.62);
+  poner(cupcake(0x9c625b, 0xfff3ea), 0, 0, piso2, 0.62);
   for (let i = 0; i < 30; i++) {
     const a = Math.random() * Math.PI * 2, r = azar(0.4, 2.1);
     chispa(bandeja, new THREE.Vector3(Math.cos(a) * r, piso1 + 0.03, Math.sin(a) * r), ARRIBA);
@@ -127,7 +127,7 @@ function iniciar() {
   escena.add(bandeja);
 
   // Sombra suave bajo la bandeja
-  const sombra = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), new THREE.MeshBasicMaterial({ color: 0x5a0e1a, transparent: true, opacity: 0.35 }));
+  const sombra = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), new THREE.MeshBasicMaterial({ color: 0x4a3733, transparent: true, opacity: 0.35 }));
   sombra.rotation.x = -Math.PI / 2; sombra.position.y = -1.84; sombra.scale.set(1, 0.6, 1); escena.add(sombra);
 
   // Postres que dan vueltas alrededor
