@@ -439,7 +439,7 @@ function cargar3D() {
   var c = document.querySelector(".stage-3d"); if (!c) return;
   var con = navigator.connection; if (con && con.saveData) return;
   try { var gl = document.createElement("canvas").getContext("webgl2"); if (!gl) return; } catch (e) { return; }
-  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/bandeja3d.js?v=13"; document.body.appendChild(s); }
+  function go() { var s = document.createElement("script"); s.type = "module"; s.src = "js/bandeja3d.js?v=14"; document.body.appendChild(s); }
   if (document.readyState === "complete") setTimeout(go, 150); else window.addEventListener("load", function () { setTimeout(go, 150); });
 }
 

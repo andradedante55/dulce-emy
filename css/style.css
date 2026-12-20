@@ -163,8 +163,6 @@ nav#menu a:hover{color:var(--fresa)}
 @media(min-width:760px){.packs{grid-template-columns:repeat(2,1fr)}}
 .pack{background:#fff;border:3px solid var(--choco);border-radius:20px;padding:1.4rem;box-shadow:0 6px 0 var(--choco);display:flex;flex-direction:column;gap:.8rem}
 .pack h3{font-size:1.8rem;color:var(--fresa)}
-.pack .pk-precio{flex:none;margin:-.4rem 0 0;font:400 1.6rem/1 var(--tit);color:var(--choco)}
-.pk-on .pack .pk-precio{font-size:clamp(1.6rem,4vw,2.2rem)}
 .pack p{flex:1}
 .pack .btn{align-self:flex-start}
 /* Con JS: un solo pack grande a la vista */
