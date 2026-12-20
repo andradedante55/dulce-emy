@@ -290,7 +290,6 @@ footer :focus-visible{outline-color:#fff}
   html{scroll-behavior:auto}
   .btn,.tile,.tile img,.foto,.pk-tab,.float,.chef,.menu-btn span{transition:none}
   .pk-on .pack.entra,.msg{animation:none}
-  .stage-3d{display:none}
 }
 
 /* 15. Página 404 */

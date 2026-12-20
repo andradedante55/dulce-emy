@@ -16,6 +16,8 @@ if (canvas && stage) {
 
 function iniciar() {
   const celu = window.innerWidth < 900;
+  // Con "reducir movimiento": la bandeja no gira sola ni flota; solo se mueve al arrastrarla
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, celu ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -154,7 +156,7 @@ function iniciar() {
   }
 
   /* ---------- Arrastrar para girar ---------- */
-  let vel = 0.25, giroExtra = 0, x0 = null, ultimoX = 0, mouse = { x: 0, y: 0 };
+  let vel = quieto ? 0 : 0.25, giroExtra = 0, x0 = null, ultimoX = 0, mouse = { x: 0, y: 0 };
   canvas.addEventListener("pointerdown", (e) => { x0 = ultimoX = e.clientX; canvas.style.cursor = "grabbing"; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
   canvas.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
@@ -167,7 +169,7 @@ function iniciar() {
   canvas.addEventListener("pointerup", soltar); canvas.addEventListener("pointercancel", soltar);
   canvas.addEventListener("pointerleave", () => { mouse.x = 0; mouse.y = 0; });
   let ultimoScroll = window.pageYOffset;
-  window.addEventListener("scroll", () => { const y = window.pageYOffset; giroExtra += (y - ultimoScroll) * 0.004; ultimoScroll = y; }, { passive: true });
+  window.addEventListener("scroll", () => { const y = window.pageYOffset; if (!quieto) giroExtra += (y - ultimoScroll) * 0.004; ultimoScroll = y; }, { passive: true });
 
   /* ---------- Animación ---------- */
   let antes = performance.now(), t = 0, entrada = 0, visible = true, corriendo = false, primero = true;
@@ -178,13 +180,13 @@ function iniciar() {
   function cuadro() {
     corriendo = false;
     if (!visible || document.hidden) return;
-    const dt = delta(); t += dt; entrada = Math.min(1, entrada + dt / 0.8);
-    if (x0 === null) { vel += (0.25 - vel) * Math.min(1, dt * 1.5); bandeja.rotation.y += vel * dt; }
+    const dt = delta(); t += dt; entrada = quieto ? 1 : Math.min(1, entrada + dt / 0.8);
+    if (x0 === null) { vel += ((quieto ? 0 : 0.25) - vel) * Math.min(1, dt * 1.5); bandeja.rotation.y += vel * dt; }
     bandeja.rotation.y += giroExtra; giroExtra *= 0.85;
     bandeja.scale.setScalar(Math.max(0.001, salto(entrada)));
-    bandeja.position.y = Math.sin(t * 1.2) * 0.06;
-    orbita.rotation.y -= dt * (0.35 + Math.abs(vel) * 0.3);
-    orbita.children.forEach((o) => { o.rotation.y += dt * o.userData.giro; o.rotation.x += dt * o.userData.giro * 0.5; });
+    bandeja.position.y = quieto ? 0 : Math.sin(t * 1.2) * 0.06;
+    if (!quieto) orbita.rotation.y -= dt * (0.35 + Math.abs(vel) * 0.3);
+    if (!quieto) orbita.children.forEach((o) => { o.rotation.y += dt * o.userData.giro; o.rotation.x += dt * o.userData.giro * 0.5; });
     suave.x += (mouse.x - suave.x) * 0.06; suave.y += (mouse.y - suave.y) * 0.06;
     camara.position.x = suave.x * 0.8;
     camara.lookAt(MIRA.x, MIRA.y - suave.y * 0.2, MIRA.z);

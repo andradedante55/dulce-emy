@@ -293,11 +293,15 @@ function initChef(start) {
    4) Bandeja de postres en 3D en la portada (js/bandeja3d.js), se carga después de la página.
    Con "reducir movimiento" activado no se anima nada. */
 function initMotion() {
+  // El carrusel de tortas y la bandeja 3D se mueven solo cuando la persona los toca,
+  // así que funcionan siempre (también con "reducir movimiento", que Windows activa
+  // cuando se apagan los efectos de animación). La bandeja queda quieta hasta que la giran.
+  var ring = initRing();
+  cargar3D();
   var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   if (mq && mq.matches) return;
   document.documentElement.classList.add("m3d");
   var fino = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  var ring = initRing();
 
   // Tiras de fotos tipo "carrusel de portadas"
   $$(".tira").forEach(function (tira) {
@@ -337,7 +341,6 @@ function initMotion() {
       el.addEventListener("pointerleave", function () { el.style.setProperty("--hx", "0deg"); el.style.setProperty("--hy", "0deg"); });
     });
   }
-  cargar3D();
 }
 
 /* ---- Packs: botones con la cantidad de personas; se ve un pack a la vez ----
