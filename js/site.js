@@ -110,8 +110,8 @@ function initMenu() {
 
 /* ---- Asistente de packs ----
    Hace 4 preguntas (tipo de evento, personas, dulce/salado, montaje) y recomienda un pack.
-   Los packs y precios se leen de la misma página (sección #packs), así si cambias un
-   precio en el HTML, el asistente lo usa automáticamente. Nada se envía a ningún servidor. */
+   Los packs se leen de la misma página (sección #packs), así si cambias un
+   pack en el HTML, el asistente lo usa automáticamente. No muestra precios de packs. Nada se envía a ningún servidor. */
 function initBot() {
   var box = document.querySelector("[data-chat]"); if (!box) return;
   var log = box.querySelector(".chat-log"), opts = box.querySelector(".chat-opts");
@@ -122,9 +122,9 @@ function initBot() {
   var packs = $$(".pack").map(function (el) {
     var t = el.querySelector("h3").textContent.trim();
     var nums = t.match(/\d+/g) || ["0"];
-    var precio = el.querySelector(".price").textContent.trim();
-    return { nombre: "Pack " + t, min: Number(nums[0]), max: Number(nums[nums.length - 1]), precio: precio,
-             valor: Number(precio.replace(/\D/g, "")), detalle: el.querySelector("p").textContent.trim() };
+    // El valor del pack no se muestra: solo se usa para saber si llega a la compra mínima del montaje
+    return { nombre: "Pack " + t, min: Number(nums[0]), max: Number(nums[nums.length - 1]),
+             valor: Number(el.getAttribute("data-valor")) || 0, detalle: el.querySelector("p").textContent.trim() };
   }).sort(function (a, b) { return a.max - b.max; });
   if (!packs.length) return;
 
@@ -223,7 +223,7 @@ function initBot() {
     var det = pack.detalle.toLowerCase();
 
     var html2 = "Para <b>" + esc(r.evento.toLowerCase()) + "</b> con <b>" + n + " personas</b> te recomiendo:" +
-      '<span class="rec"><strong>' + esc(pack.nombre) + " · " + esc(pack.precio) + "</strong>" + esc(pack.detalle) + "</span>";
+      '<span class="rec"><strong>' + esc(pack.nombre) + "</strong>" + esc(pack.detalle) + "</span>";
     if (grande) html2 += "Como son más de " + pack.max + " personas, este pack es la base y te armamos una cotización a medida con más cantidad.<br>";
 
     // Sugerencias que el pack todavía no trae
@@ -237,7 +237,7 @@ function initBot() {
         : "Montaje: desde $80.000, con compra mínima de $150.000. Este pack no llega al mínimo, así que te conviene sumar algún extra.";
     }
     say(html2);
-    botones(base + "Me interesa el " + pack.nombre + " (" + pack.precio + "). ¿Me ayudan a cotizar?");
+    botones(base + "Me interesa el " + pack.nombre + ". ¿Me ayudan a cotizar?");
   }
 
   // La respuesta nueva se ve completa: si es larga, se muestra desde su comienzo

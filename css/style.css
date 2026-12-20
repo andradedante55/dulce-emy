@@ -246,3 +246,8 @@ body.nf main{flex:1}
 .float,.chef{transition:transform .3s var(--ease),opacity .3s}
 @media(max-width:719px){.fab-quiet .float,.fab-quiet .chef{transform:translateX(calc(100% + 1.5rem));opacity:0;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.float,.chef{transition:none}}
+
+/* 17. Accesibilidad (WCAG 2.4.7, 1.4.3, 1.4.11) */
+footer :focus-visible,.chat-head :focus-visible,.hero :focus-visible{outline-color:#fff}
+.card b i{opacity:1}
+.num input{border-color:#8f7670}
