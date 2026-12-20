@@ -190,11 +190,13 @@ nav#menu a:hover{color:var(--fresa)}
 .extras li{border-color:#6b4a42}
 .extras b{color:var(--manjar)}
 .extras .it small{color:#d9bfb5}
-@media(min-width:900px){.mont-in{grid-template-columns:1.1fr 1fr;gap:3.5rem}.mont-fotos{display:block;height:520px}
-  .mont-fotos img{position:absolute;width:78%}
-  .mont-fotos img:first-child{top:0;left:0;transform:rotate(-3deg)}
-  .mont-fotos img:nth-child(2){bottom:2rem;right:0;transform:rotate(3deg)}
-  .mont-fotos .gnote{position:absolute;bottom:-.5rem;left:0}}
+/* Las 2 fotos van una encima de la otra, inclinadas, en todos los tamaños (celular, tablet y computador) */
+.mont-fotos{display:block;aspect-ratio:1.08;margin-bottom:1.5rem;width:100%;max-width:600px}
+.mont-fotos img{position:absolute;width:78%}
+.mont-fotos img:first-child{top:2%;left:1%;transform:rotate(-3deg)}
+.mont-fotos img:nth-child(2){bottom:6%;right:1%;transform:rotate(3deg)}
+.mont-fotos .gnote{position:absolute;bottom:-1.6rem;left:0;margin:0}
+@media(min-width:900px){.mont-in{grid-template-columns:1.1fr 1fr;gap:3.5rem}}
 
 /* 10. Reseñas: muro de capturas sobre nude */
 .resenas{background:var(--manjar);padding:4rem 0 3rem}
