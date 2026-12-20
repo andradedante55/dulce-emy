@@ -1,151 +1,233 @@
-@font-face{font-family:"Quicksand";src:url(../assets/fonts/quicksand-var.woff2) format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
-@font-face{font-family:"Nunito";src:url(../assets/fonts/nunito-var.woff2) format("woff2");font-weight:200 1000;font-style:normal;font-display:swap}
-/* 1. Tokens */
-:root{--pink:#9c625b;--berry:#7b5e58;--blush:#ead9d1;--soft:#f6ebe5;--paper:#fcf8f5;--ink:#5b4642;--script:"Quicksand","Nunito",system-ui,sans-serif;--sans:"Nunito",system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
-/* 2. Reset */
+/* =========================================================
+   Dulce emy · v12 "Bandeja en 3D" (diseño nuevo, 20 dic 2026)
+   Idea: colores de pastelería con energía (frutilla, pistacho, manjar y
+   chocolate) en bloques de color completos, letras gruesas y redondas,
+   y una bandeja de postres en 3D que se puede girar.
+   Fuentes propias en assets/fonts: Lilita One (títulos) y Figtree (texto).
+   ========================================================= */
+@font-face{font-family:"Lilita One";src:url(../assets/fonts/lilita-one.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../assets/fonts/figtree-var.woff2) format("woff2");font-weight:300 900;font-display:swap}
+
+/* 1. Colores y medidas */
+:root{
+  --fresa:#c81f36;--fresa2:#9e1529;--pista:#cfe8a9;--pista2:#eef6e1;--manjar:#ffcf4a;--manjar2:#e0a91a;
+  --choco:#2e1a16;--choco2:#4a2c25;--crema:#fff7ef;--ink:#2e1a16;--suave:#6b4a42;
+  --tit:"Lilita One","Figtree",system-ui,sans-serif;--txt:"Figtree",system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  /* Compatibilidad con el asistente (usa estos nombres) */
+  --pink:var(--fresa);--berry:var(--choco2);--blush:#efdcd0;--soft:#fbeee4;--paper:var(--crema);--script:var(--tit);--sans:var(--txt)
+}
 *,*::before,*::after{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:72px}
-body{font:400 1rem/1.6 var(--sans);color:var(--ink);background:var(--paper);overflow-x:clip}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{font:400 1.0625rem/1.6 var(--txt);color:var(--ink);background:var(--crema);overflow-x:clip}
 a{color:inherit;text-decoration:none}
 ul{list-style:none;padding:0}
-:focus-visible{outline:3px solid var(--berry);outline-offset:3px;border-radius:6px}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--choco);outline-offset:3px;border-radius:4px}
 .skip{position:fixed;top:-100px;left:1rem;background:#fff;padding:.6rem 1rem;border-radius:8px;z-index:99}
 .skip:focus{top:1rem}
-/* 3. Layout */
-.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
-section{padding:3.5rem 0}
-h1,h2,h3{font-family:var(--script);font-weight:700;color:var(--berry);line-height:1.2;letter-spacing:-.01em}
-h2{font-size:clamp(1.8rem,5.5vw,2.6rem);margin-bottom:.4rem}
-.lead{max-width:56ch;margin-bottom:2rem;color:var(--berry)}
-/* 4. Header */
-header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--blush)}
-.bar{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font:700 1.5rem var(--script);color:var(--berry);letter-spacing:.01em}
-.logo::after{content:" \2661";font-weight:500;font-size:.9em}
-nav{display:none;gap:1.4rem;font:600 .95rem var(--sans);color:#75605b}
-nav a:hover{color:var(--pink)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;border-radius:99px;background:var(--pink);color:#fff;font-weight:800;font-size:1rem;letter-spacing:.01em;box-shadow:0 6px 16px rgba(123,94,88,.25);transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
-.btn:hover{transform:translateY(1px);box-shadow:0 3px 10px rgba(123,94,88,.25)}
-.btn.alt{background:#fff;color:var(--berry);box-shadow:0 6px 16px rgba(123,94,88,.12);border:1px solid var(--blush)}
-/* 6. Menu */
-.cols{display:grid;gap:1.5rem}
-.card{background:#fff;border:1px solid var(--blush);border-radius:6px;padding:1.5rem}
-.card h3{font-size:1.5rem;margin-bottom:.3rem}
-.card .note{font-size:.9rem;color:var(--berry);margin-bottom:.6rem}
-.card li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px dashed var(--blush)}
-.card li:last-child{border:0}
-.card b{color:var(--berry);white-space:nowrap;margin-left:auto}
-.card small{display:block;font-size:.85rem;opacity:.8}
-.salad{background:var(--soft)}
-/* 7. Packs */
-.packs{display:grid;gap:1.2rem}
-.pack{background:#fff;color:var(--ink);border:1px solid var(--blush);border-radius:6px;padding:1.4rem;display:flex;flex-direction:column}
-.pack h3{font-size:1.5rem}
-.pack p{flex:1;font-size:.92rem;margin:.5rem 0 1rem}
-.pack .price{font:700 1.6rem var(--script);color:var(--berry)}
-.pack a{margin-top:.8rem;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;background:var(--pink);color:#fff;padding:.5rem 1.2rem;border-radius:99px;font-weight:800;font-size:.9rem;box-shadow:0 4px 12px rgba(123,94,88,.22)}
-.pack a:hover{background:var(--berry)}
-/* 8. Montaje + footer */
-.montaje li::before{content:"✔ ";color:var(--pink);margin-right:.4rem}
-.cols>*{min-width:0}
-.card li{flex-wrap:wrap;align-items:baseline}
-.card li>span{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
-.montaje li{justify-content:flex-start}
-footer{background:var(--berry);color:#fff;padding:3rem 0 6rem;text-align:center}
-footer .logo{color:#fff;font-size:2.4rem}
-footer a{text-decoration:underline}
-.float{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;background:#25d366;color:#073b1f;font-weight:800;padding:.9rem 1.3rem;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-/* Fotos de los productos */
-.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-bottom:.6rem}
-.gallery.three{grid-template-columns:repeat(3,1fr)}
-.ph{aspect-ratio:1;overflow:hidden;border-radius:4px;background:var(--blush)}
-.gallery.two .ph{aspect-ratio:4/3}
-.ph img{width:100%;height:100%;object-fit:cover}
-.gnote{font-size:.82rem;color:var(--berry);margin-bottom:2rem}
-@media(min-width:720px){.gallery{gap:1rem}}
-.card li.sub{display:block;border:0;padding:1rem 0 .1rem;font:700 1.05rem var(--script);color:var(--pink)}
-.card li.sub:first-child{padding-top:.2rem}
-/* 9. Responsive */
-@media(min-width:720px){nav{display:flex}.cols{grid-template-columns:1fr 1fr}.packs{grid-template-columns:repeat(2,1fr)}.montaje .cols{align-items:center}}
-@media(min-width:960px){.packs{grid-template-columns:repeat(4,1fr)}}
-.resenas{background:#fff;border-top:1px solid var(--blush)}
-.resenas h2{font-size:clamp(1.7rem,5vw,2.3rem)}
-.resenas .lead{margin-bottom:1rem;font-size:.95rem}
-.rv-nav{display:flex;gap:.5rem;justify-content:flex-end;margin-bottom:.6rem}
-.rv-btn{width:2.75rem;height:2.75rem;border-radius:50%;border:2px solid var(--blush);background:#fff;color:var(--berry);font:800 1.1rem/1 var(--sans);cursor:pointer}
-.rv-btn:hover{background:var(--soft)}
-.rv-track{display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.3rem .2rem 1rem;align-items:flex-start;-webkit-overflow-scrolling:touch}
-.rv{flex:0 0 min(290px,82%);min-width:0;scroll-snap-align:start;background:var(--paper);border:1px solid var(--blush);border-radius:6px;padding:.5rem;margin:0}
-.rv img{display:block;width:100%;height:auto;max-width:100%;border-radius:3px}
-
-/* 10. Ajustes de revisión previa a publicar */
-.btn.ghost{background:transparent;color:var(--berry);box-shadow:none;border:1.5px solid var(--berry);padding:.7rem 1.3rem}
-.btn.ghost:hover{background:var(--soft);transform:none;box-shadow:none}
-.bar .logo{display:inline-flex;align-items:center;min-height:44px}
-nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.15rem}
-.logo::after{content:"\2661";margin-left:.35em}
-.linklike[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+main{overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);font-weight:400;line-height:1.05;letter-spacing:.005em}
+h2{font-size:clamp(2.4rem,8vw,4.4rem)}
+.lead{max-width:52ch;font-size:1.1rem;color:var(--suave)}
 .center{text-align:center}
-.lead.center{margin-inline:auto}
-.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1rem;margin:.6rem 0;font:600 .95rem var(--sans);text-transform:none;letter-spacing:0;color:#fff}
-.flinks a,.linklike{display:inline-flex;align-items:center;min-height:44px;padding:0 .3rem;color:#fff;text-decoration:underline;font:inherit;background:none;border:0;cursor:pointer}
-footer .fill{font-size:.85rem}
-/* Páginas de texto (privacidad, términos) y 404 */
-.prose{max-width:72ch;padding:3rem 0 4rem}
-.prose h1{font-size:clamp(1.9rem,6vw,2.7rem);margin-bottom:.5rem}
-.prose h2{font-size:1.25rem;margin:2rem 0 .4rem}
-.prose p,.prose li{margin-bottom:.7rem}
-.prose ul{list-style:disc;padding-left:1.3rem}
-.prose a:not(.btn){text-decoration:underline;color:var(--berry)}
-.prose .btn{margin-top:1.5rem}
-.draft-note{background:var(--soft);border:1px solid var(--blush);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0 1.5rem}
-mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
-.notfound{text-align:center;padding:5rem 0 6rem}
-.notfound h1{font-size:clamp(2rem,7vw,3rem);margin-bottom:.8rem}
-.notfound p{max-width:44ch;margin:0 auto 1.5rem}
-/* Aviso de cookies (solo se muestra si hay analítica configurada) */
-.cookie{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--blush);box-shadow:0 -8px 24px rgba(123,94,88,.15);padding:1rem max(16px,env(safe-area-inset-right,0px)) calc(1rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.cookie-in{max-width:1080px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;justify-content:space-between}
-.cookie p{flex:1 1 20rem;margin:0;font-size:.92rem}
-.cookie p a{text-decoration:underline;color:var(--berry)}
-.cookie-btns{display:flex;gap:.7rem}
-.cbtn{min-height:44px;min-width:7rem;padding:.6rem 1.2rem;border-radius:99px;border:1.5px solid var(--berry);background:#fff;color:var(--berry);font:800 .85rem var(--sans);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
-.cbtn:hover{background:var(--soft)}
+.gnote{font-size:.85rem;color:var(--suave);margin:.6rem 0 2rem}
 
-/* 11. Ajustes para celular (dic 2026) */
-/* Menú ☰: solo en pantallas de menos de 720 px */
-.bar{position:relative;gap:.6rem}
-.bar .btn.ghost{margin-left:auto}
-.menu-btn{order:3;margin-right:-8px;display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 11px;border:0;background:none;cursor:pointer;border-radius:10px}
-.menu-btn span{display:block;height:2px;background:var(--berry);border-radius:2px;transition:transform .25s var(--ease),opacity .2s}
-.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+/* 2. Botones: gruesos, con canto de color oscuro para que se vean "pulsables" */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1.5rem;border-radius:14px;background:var(--fresa);color:#fff;
+  font:800 1.02rem var(--txt);box-shadow:0 5px 0 var(--fresa2);transition:transform .15s var(--ease),box-shadow .15s var(--ease);cursor:pointer;border:0}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--fresa2)}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--fresa2)}
+.btn-big{font-size:1.12rem;padding:.95rem 1.8rem}
+.btn-yellow{background:var(--manjar);color:var(--choco);box-shadow:0 5px 0 var(--manjar2)}
+.btn-yellow:hover{box-shadow:0 3px 0 var(--manjar2)}
+.btn-line{background:transparent;color:#fff;border:2px solid #fff;box-shadow:none}
+.btn-line:hover{background:rgba(255,255,255,.12);transform:none;box-shadow:none}
+.lnk{display:inline-flex;align-items:center;min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.round{width:48px;height:48px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font:800 1.2rem/1 var(--txt);cursor:pointer}
+.round:hover{background:rgba(255,255,255,.15)}
+
+/* 3. Cabecera */
+header.top{position:sticky;top:0;z-index:20;background:var(--crema);border-bottom:2px solid var(--choco)}
+.bar{display:flex;align-items:center;gap:.6rem;height:64px;position:relative}
+.logo{font:400 1.9rem/1 var(--tit);color:var(--fresa);white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+nav#menu{display:none;gap:1.3rem;margin-left:auto;font-weight:700}
+nav#menu a{display:inline-flex;align-items:center;min-height:44px}
+nav#menu a:hover{color:var(--fresa)}
+.btn-top{margin-left:auto;min-height:42px;padding:.45rem 1.1rem;font-size:.95rem;box-shadow:0 3px 0 var(--fresa2)}
+.menu-btn{order:3;display:inline-flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;padding:0 10px;border:0;background:none;cursor:pointer;margin-right:-8px}
+.menu-btn span{display:block;height:3px;background:var(--choco);border-radius:2px;transition:transform .25s var(--ease),opacity .2s}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(8px) rotate(45deg)}
 .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
-.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-@media(max-width:719px){
-  nav.open{display:flex;flex-direction:column;gap:0;position:absolute;top:64px;left:-1.25rem;right:-1.25rem;background:var(--paper);border-bottom:1px solid var(--blush);box-shadow:0 12px 24px rgba(123,94,88,.15);padding:.3rem 1.25rem .8rem;font-size:.95rem}
-  nav.open a{min-height:48px;border-bottom:1px dashed var(--blush)}
-  nav.open a:last-child{border:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+@media(max-width:899px){
+  nav#menu.open{display:flex;flex-direction:column;gap:0;position:absolute;top:64px;left:-1.25rem;right:-1.25rem;background:var(--crema);border-bottom:2px solid var(--choco);padding:.3rem 1.25rem .8rem}
+  nav#menu.open a{min-height:50px;border-bottom:1px solid var(--blush)}
 }
-@media(min-width:720px){.menu-btn{display:none}.bar .btn.ghost{margin-left:0}}
-/* Botón flotante de WhatsApp: círculo con ícono en celular */
-.float{display:inline-flex;align-items:center;gap:.5rem}
-.wa-ico{width:28px;height:28px;flex:none}
-@media(max-width:719px){.float{width:56px;height:56px;padding:0;justify-content:center}.wa-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
-@media(min-width:720px){.wa-ico{width:22px;height:22px}}
-/* Precios: siempre al lado del producto */
-.card li>span{flex:1 1 0;min-width:8rem}
-.card b i{font-style:normal;font-weight:600;font-size:.8em;opacity:.85}
-/* Barra de Instagram */
-.igbar{padding:2.2rem 0;background:var(--soft);border-top:1px solid var(--blush)}
-.igbar-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.2rem 2rem}
-.ig-txt{display:flex;gap:1rem;align-items:flex-start;flex:1 1 22rem}
-.ig-ico{width:44px;height:44px;flex:none;color:var(--pink)}
-.igbar h2{font-size:clamp(1.3rem,4.5vw,1.7rem);margin-bottom:.2rem}
-.igbar p{margin:0;color:var(--berry)}
-.ig-btns{display:flex;flex-wrap:wrap;gap:.7rem}
-.btn.ig{background:var(--berry)}
+@media(min-width:900px){nav#menu{display:flex}.menu-btn{display:none}.btn-top{margin-left:1rem}}
 
+/* 4. Portada: bloque frutilla de borde a borde */
+.hero{background:var(--fresa);color:#fff;padding:2.2rem 0 4.5rem;position:relative}
+.hero-in{display:grid;gap:1.5rem;align-items:center}
+.hero-loc{font-weight:800;color:var(--manjar);margin-bottom:.5rem}
+.hero h1{font-size:clamp(2.5rem,9.5vw,4.6rem);max-width:13ch}
+.hero-p{max-width:44ch;font-size:1.15rem;margin:1rem 0 1.5rem;color:#ffe9ea}
+.hero .cta{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem}
+.hero .btn{background:var(--manjar);color:var(--choco);box-shadow:0 5px 0 var(--manjar2)}
+.hero .btn:hover{box-shadow:0 3px 0 var(--manjar2)}
+.hero :focus-visible{outline-color:#fff}
+/* Escenario: la foto real; encima, si se puede, la bandeja en 3D */
+.stage{position:relative;height:clamp(300px,82vw,420px);display:grid;place-items:center}
+.stage-foto{width:min(72%,300px);aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:22px;border:6px solid var(--crema);transform:rotate(4deg);box-shadow:0 20px 40px rgba(46,26,22,.35)}
+.stage-3d{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s ease-out;touch-action:pan-y;cursor:grab}
+.stage.con-3d .stage-3d{opacity:1}
+.stage.con-3d .stage-foto{display:none}
+.stage-hint{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:.9rem;font-weight:700;color:#ffe9ea}
+@media(min-width:900px){
+  .hero{padding:3rem 0 6rem}
+  .hero-in{grid-template-columns:1fr 1fr;min-height:min(70vh,600px)}
+  .stage{height:520px}
+}
+
+/* 5. Atajos al catálogo: tarjetas que se montan sobre el borde de la portada */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:-3rem;position:relative;z-index:2;perspective:1000px}
+.tile{position:relative;display:flex;align-items:flex-end;min-height:150px;border-radius:18px;overflow:hidden;border:3px solid var(--choco);background:var(--choco);color:#fff;
+  box-shadow:0 6px 0 var(--choco);transform:rotateX(var(--hy,0deg)) rotateY(var(--hx,0deg));transition:transform .2s ease-out,box-shadow .2s}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(46,26,22,.88) 10%,rgba(46,26,22,.1) 65%)}
+.tile span{position:relative;z-index:1;padding:.8rem 1rem;font:400 1.6rem/1 var(--tit)}
+.tile small{display:block;margin-top:.3rem;font:600 .85rem/1.3 var(--txt);color:#ffe9ea}
+.tile:hover img{transform:scale(1.06)}
+.t-packs{background:var(--manjar);color:var(--choco);flex-direction:column;align-items:flex-start;justify-content:space-between}
+.t-packs::after{display:none}
+.t-packs small{color:var(--suave)}
+.tile-num{font:400 2.6rem/1 var(--tit)!important;padding-bottom:0!important}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-top:-4rem}.tile{min-height:210px}}
+
+/* 6. Catálogo: fotos en tira horizontal + carta en columnas */
+.cat{padding:4rem 0 3rem}
+.cat-head{display:grid;gap:.6rem;margin-bottom:1.6rem}
+.cat h2{color:var(--fresa)}
+@media(min-width:900px){.cat-head{grid-template-columns:auto 1fr;align-items:end;gap:2.5rem}}
+.tira{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem max(1.25rem,calc((100% - 1180px)/2)) 1.2rem;scrollbar-width:none;perspective:900px}
+.tira::-webkit-scrollbar{display:none}
+.foto{flex:0 0 min(62vw,300px);aspect-ratio:1;scroll-snap-align:center;border-radius:18px;overflow:hidden;border:3px solid var(--choco);box-shadow:0 6px 0 var(--choco);
+  transform:rotateY(var(--ry,0deg)) rotate(var(--rz,0deg));transition:transform .15s linear}
+.foto img{width:100%;height:100%;object-fit:cover}
+.foto:nth-child(odd){--rz:-1.5deg}.foto:nth-child(even){--rz:1.5deg}
+.carta{columns:1;column-gap:2.5rem}
+@media(min-width:760px){.carta{columns:2}}
+.grupo{break-inside:avoid;margin-bottom:2rem}
+.grupo h3{font-size:1.6rem;color:var(--choco);padding-bottom:.35rem;border-bottom:3px solid var(--choco);margin-bottom:.3rem}
+.grupo .nota{font-weight:700;color:var(--fresa);margin:.4rem 0 .2rem}
+.grupo li,.extras li{display:flex;align-items:baseline;gap:.8rem;padding:.55rem 0;border-bottom:1px dashed #dcc3b6}
+.grupo li:last-child{border-bottom:0}
+.it{flex:1;min-width:0;font-weight:600}
+.it small{display:block;font-weight:400;font-size:.88rem;color:var(--suave);margin-top:.1rem}
+.grupo b,.extras b{white-space:nowrap;text-align:right;font-weight:800;color:var(--fresa)}
+.grupo b i{font-style:normal;font-weight:600;color:var(--suave);font-size:.85em}
+.cat-salado{background:var(--pista2)}
+.cat-salado h2{color:#3f6b1f}
+
+/* 7. Tortas: bloque pistacho con carrusel 3D */
+.tortas-sec{background:var(--pista);padding:4rem 0;overflow:hidden}
+.tortas-sec h2{color:var(--choco)}
+.tortas-sec .lead{color:var(--choco2)}
+.gallery.tortas{display:grid;grid-template-columns:repeat(2,1fr);gap:.8rem;margin-bottom:1.5rem}
+.gallery.tortas .ph{aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:3px solid var(--choco)}
+.gallery.tortas .ph img{width:100%;height:100%;object-fit:cover}
+@media(min-width:720px){.gallery.tortas{grid-template-columns:repeat(3,1fr)}}
+.gallery.tortas.ring-on{display:block;position:relative;perspective:1300px;height:calc(var(--w)*1.25 + 3rem);margin:0 0 .6rem;--w:min(300px,50vw);touch-action:pan-y;cursor:grab;user-select:none}
+.ring-on.drag{cursor:grabbing}
+.ring-in{position:absolute;left:50%;top:1.5rem;width:var(--w);height:calc(var(--w)*1.25);margin-left:calc(var(--w)*-.5);transform-style:preserve-3d;will-change:transform}
+.ring-in .ph{position:absolute;inset:0;aspect-ratio:auto;backface-visibility:hidden;box-shadow:0 6px 0 var(--choco)}
+.ring-in .ph::after{content:"";position:absolute;inset:0;background:var(--choco);opacity:var(--dim,0);pointer-events:none}
+.ring-in .ph img{pointer-events:none;-webkit-user-drag:none}
+.ring-ctrl{display:flex;align-items:center;justify-content:center;gap:1rem;margin:0 0 1.6rem;font-weight:700;color:var(--choco)}
+.ring-ctrl[hidden]{display:none}
+
+/* 8. Packs: se elige la cantidad de personas y se ve ese pack */
+.packs-sec{padding:4rem 0}
+.packs-sec h2{color:var(--fresa)}
+.pk-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1.2rem}
+.pk-tabs[hidden]{display:none}
+.pk-lbl{font-weight:800;margin-right:.3rem}
+.pk-tab{min-width:58px;min-height:48px;padding:0 .9rem;border-radius:12px;border:2px solid var(--choco);background:#fff;color:var(--choco);font:400 1.3rem var(--tit);cursor:pointer;transition:transform .15s var(--ease)}
+.pk-tab:hover{transform:translateY(-2px)}
+.pk-tab[aria-selected="true"]{background:var(--choco);color:var(--manjar)}
+.packs{display:grid;gap:1rem}
+@media(min-width:760px){.packs{grid-template-columns:repeat(2,1fr)}}
+.pack{background:#fff;border:3px solid var(--choco);border-radius:20px;padding:1.4rem;box-shadow:0 6px 0 var(--choco);display:flex;flex-direction:column;gap:.8rem}
+.pack h3{font-size:1.8rem;color:var(--fresa)}
+.pack p{flex:1}
+.pack .btn{align-self:flex-start}
+/* Con JS: un solo pack grande a la vista */
+.pk-on .packs{display:block}
+.pk-on .pack{padding:clamp(1.4rem,4vw,2.4rem);transform-origin:50% 100%}
+.pk-on .pack[hidden]{display:none}
+.pk-on .pack h3{font-size:clamp(2rem,6vw,3rem)}
+.pk-on .pack p{font-size:1.15rem;max-width:60ch}
+.pk-on .pack.entra{animation:entra .35s var(--ease)}
+@keyframes entra{from{transform:rotateX(-14deg) translateY(10px);opacity:.4}}
+
+/* 9. Montaje: bloque chocolate */
+.montaje{background:var(--choco);color:var(--crema);padding:4.5rem 0}
+.mont-in{display:grid;gap:2rem;align-items:center}
+.mont-fotos{position:relative;display:grid;gap:.8rem}
+.mont-fotos img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:3px solid var(--crema)}
+.mont-fotos .gnote{color:#e7cfc6}
+.montaje h2{color:var(--manjar)}
+.montaje .lead{color:#f2ddd5;margin:.8rem 0 1.2rem}
+.montaje h3{font-size:1.4rem;margin:1.4rem 0 .5rem;color:var(--pista)}
+.mont-precio{font:400 2.2rem/1 var(--tit);color:#fff}
+.mont-precio small{display:block;font:600 1rem var(--txt);color:#f2ddd5;margin-top:.3rem}
+.incluye{display:flex;flex-wrap:wrap;gap:.4rem .5rem}
+.incluye li{padding:.35rem .8rem;border:1.5px solid #8a6a60;border-radius:6px;font-weight:600}
+.extras li{border-color:#6b4a42}
+.extras b{color:var(--manjar)}
+.extras .it small{color:#d9bfb5}
+@media(min-width:900px){.mont-in{grid-template-columns:1.1fr 1fr;gap:3.5rem}.mont-fotos{display:block;height:520px}
+  .mont-fotos img{position:absolute;width:78%}
+  .mont-fotos img:first-child{top:0;left:0;transform:rotate(-3deg)}
+  .mont-fotos img:nth-child(2){bottom:2rem;right:0;transform:rotate(3deg)}
+  .mont-fotos .gnote{position:absolute;bottom:-.5rem;left:0}}
+
+/* 10. Reseñas: muro de capturas sobre amarillo manjar */
+.resenas{background:var(--manjar);padding:4rem 0 3rem}
+.resenas h2{color:var(--choco);font-size:clamp(2rem,6vw,3.4rem)}
+.resenas .lead{color:var(--choco2)}
+.muro{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:1rem max(1.25rem,calc((100% - 1180px)/2)) 1.6rem;align-items:center;scrollbar-width:none}
+.muro::-webkit-scrollbar{display:none}
+.rv{flex:0 0 min(78vw,300px);margin:0;scroll-snap-align:center;background:#fff;border:3px solid var(--choco);border-radius:14px;padding:.5rem;box-shadow:0 6px 0 var(--choco);transform:rotate(var(--rz,0deg))}
+.rv:nth-child(3n+1){--rz:-2deg}.rv:nth-child(3n+2){--rz:1.5deg}.rv:nth-child(3n){--rz:-.8deg}
+.rv img{width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:6px}
+@media(min-width:900px){.muro{display:block;columns:4;column-gap:1.2rem;overflow:visible;width:min(1180px,100% - 2.5rem);margin-inline:auto;padding:1rem 0}
+  .rv{display:block;width:auto;break-inside:avoid;margin-bottom:1.2rem}}
+
+/* 11. Cierre frutilla y pie */
+.final{background:var(--fresa);color:#fff;padding:4.5rem 0;text-align:center}
+.final h2{font-size:clamp(2.6rem,10vw,5rem)}
+.final .lead{color:#ffe9ea;margin:.8rem auto 1.8rem}
+.final-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+.final-ig{margin-top:1.4rem;font-weight:600}
+.final-ig a{text-decoration:underline;display:inline-flex;min-height:44px;align-items:center}
+.final :focus-visible{outline-color:#fff}
+footer{background:var(--choco);color:var(--crema);padding:2.5rem 0 6rem;text-align:center}
+footer .logo{color:var(--manjar);font-size:2.4rem;justify-content:center}
+footer p{margin:.3rem 0}
+.flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.2rem}
+.flinks a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+footer :focus-visible{outline-color:#fff}
+
+/* 12. Botón de WhatsApp flotante (se esconde al bajar en celular) */
+.float{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:.5rem;background:#25d366;color:#073b1f;font-weight:800;padding:.9rem 1.3rem;border-radius:99px;box-shadow:0 4px 0 #128c3e}
+.wa-ico{width:24px;height:24px;flex:none}
+@media(max-width:719px){.float{width:56px;height:56px;padding:0;justify-content:center}.wa-ico{width:28px;height:28px}.wa-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.float,.chef{transition:transform .3s var(--ease),opacity .3s}
+@media(max-width:719px){.fab-quiet .float,.fab-quiet .chef{transform:translateX(calc(100% + 1.5rem));opacity:0;pointer-events:none}}
+
+/* 13. Asistente (mismo de la v10, con los colores nuevos) */
 /* 12. Asistente de packs */
 .asis{background:#fff;border-top:1px solid var(--blush)}
 .chat{max-width:640px;background:var(--paper);border:1px solid var(--blush);border-radius:8px;overflow:hidden}
@@ -171,18 +253,6 @@ mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
 .chat-ns{padding:0 1rem 1rem}
 @media(prefers-reduced-motion:reduce){.msg{animation:none}}
 
-/* 14. Ajustes dic 2026: el logo no se corta en celulares chicos */
-.bar .logo{white-space:nowrap}
-.bar .btn.ghost{font-size:.9rem;padding:.6rem 1.1rem}
-
-/* 14. Galerías nuevas (dic 2026) */
-.gallery.four .ph,.gallery.three .ph{aspect-ratio:1}
-@media(min-width:720px){.gallery.four{grid-template-columns:repeat(4,1fr)}}
-.gallery.tortas{grid-template-columns:repeat(2,1fr);margin-bottom:1.5rem}
-.gallery.tortas .ph{aspect-ratio:4/5}
-@media(min-width:720px){.gallery.tortas{grid-template-columns:repeat(3,1fr)}}
-.montaje .gallery{margin-bottom:.6rem}
-
 /* 15. Asistente flotante con chefcita (arriba del botón de WhatsApp) */
 .chef{position:fixed;right:1rem;bottom:calc(1rem + 68px + env(safe-area-inset-bottom,0px));z-index:31;display:flex;align-items:center;gap:.6rem}
 @media(min-width:720px){.chef{bottom:calc(1rem + 64px + env(safe-area-inset-bottom,0px))}}
@@ -207,122 +277,20 @@ mark.fill{background:#fff1c2;color:#4a3733;padding:0 .3em;border-radius:4px}
 .chat-open .chef,.chat-open .float{display:none}
 @media(prefers-reduced-motion:reduce){.chef-btn{transition:none}}
 
-/* 16. Correcciones de revisión (dic 2026) */
-/* 404: el footer queda abajo aunque haya poco contenido */
+.chef-btn{border:3px solid var(--choco);box-shadow:0 4px 0 var(--choco)}
+
+/* 14. Movimiento: solo responde al scroll, al dedo o al mouse; se apaga con "reducir movimiento" */
+.m3d .tira .foto{transform:rotateY(var(--ry,0deg)) rotate(var(--rz,0deg)) scale(var(--fs,1))}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.tile,.tile img,.foto,.pk-tab,.float,.chef,.menu-btn span{transition:none}
+  .pk-on .pack.entra,.msg{animation:none}
+  .stage-3d{display:none}
+}
+
+/* 15. Página 404 */
 body.nf{min-height:100vh;display:flex;flex-direction:column}
 body.nf main{flex:1}
-/* Reseñas: sin barra gris, tarjetas de la misma altura */
-.rv-track{scrollbar-width:none;align-items:stretch}
-.rv-track::-webkit-scrollbar{display:none}
-.rv{display:grid;place-items:center;height:230px}
-.rv img{width:auto;max-width:100%;max-height:214px;object-fit:contain}
-/* Botones flotantes: en celular se esconden al bajar y vuelven al subir, para no tapar el texto */
-.float,.chef{transition:transform .3s var(--ease),opacity .3s}
-@media(max-width:719px){.fab-quiet .float,.fab-quiet .chef{transform:translateX(calc(100% + 1.5rem));opacity:0;pointer-events:none}}
-@media(prefers-reduced-motion:reduce){.float,.chef{transition:none}}
-
-/* 17. Accesibilidad (WCAG 2.4.7, 1.4.3, 1.4.11) */
-footer :focus-visible,.chat-head :focus-visible,.hero :focus-visible{outline-color:#fff}
-.card b i{opacity:1}
-.num input{border-color:#8f7670}
-
-/* =========================================================
-   18. Versión 3D y con movimiento (v11, 20 dic 2026)
-   - Portada chocolate con postres en 3D y 4 fotos reales en abanico.
-   - Cinta de productos que avanza con el scroll.
-   - Fotos que se inclinan en 3D al bajar y al pasar el mouse.
-   - Tortas en un carrusel 3D que se gira arrastrando o con flechas.
-   Todo el movimiento depende del scroll o del mouse (nada se mueve solo
-   esperando al lector) y se apaga con "reducir movimiento".
-   ========================================================= */
-:root{--choco:#3d2420;--choco2:#5a342d;--rasp:#b3395c;--crema:#ffe6a8;--rosa:#f2c6c0}
-/* Botón principal más vivo (frambuesa, contraste 5,7:1 con blanco) */
-.btn{background:var(--rasp);box-shadow:0 5px 0 #7d2440,0 10px 20px rgba(61,36,32,.25)}
-.btn:hover{transform:translateY(3px);box-shadow:0 2px 0 #7d2440,0 6px 12px rgba(61,36,32,.25)}
-.btn:active{transform:translateY(5px);box-shadow:0 0 0 #7d2440}
-.btn.alt,.btn.ghost{box-shadow:none}
-.pack a{background:var(--rasp);box-shadow:0 4px 0 #7d2440}
-.pack a:hover{background:#7d2440}
-.card b{color:var(--rasp)}
-
-/* Portada */
-.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--choco);color:#fff3ea;padding:2.2rem 0 2.6rem}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 70% at 78% 40%,var(--choco2),transparent 70%)}
-.hero-3d{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease-out}
-.hero.con-3d .hero-3d{opacity:1}
-.hero-grid{display:grid;gap:1.6rem;align-items:center}
-.hero-sub{font:700 1.05rem var(--sans);color:var(--crema);margin-bottom:.2rem}
-/* Título con relieve: capas de sombra en tonos de la marca, como letras de mazapán */
-.hero h1{font-size:clamp(3.4rem,15vw,7.2rem);line-height:.95;color:#fff3ea;letter-spacing:-.02em;margin:.1em 0 .25em;
-  text-shadow:1px 1px 0 var(--rosa),2px 2px 0 #eab3ab,3px 3px 0 #de9c94,4px 4px 0 #cf847d,5px 5px 0 #bb6d67,6px 6px 0 #a35a55,7px 7px 0 #8a4a46,10px 14px 22px rgba(0,0,0,.45);
-  transform:perspective(700px) rotateX(var(--tiltx,0deg)) rotateY(var(--tilty,0deg));transform-origin:30% 60%;will-change:transform}
-.hero-p{max-width:40ch;font-size:1.12rem;color:#fbe9e1;margin-bottom:1.4rem}
-.hero .cta{justify-content:flex-start;align-items:center;gap:.8rem 1.4rem}
-.hero-help{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--crema);text-decoration:underline;text-underline-offset:4px}
-.hero-help:hover{color:#fff}
-/* Atajos al catálogo: se llega a los productos con un toque */
-.jump{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.3rem;font-weight:700;color:#e9cfc7}
-.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:2px solid rgba(255,230,168,.55);border-radius:10px;color:#fff3ea;transition:background .2s,border-color .2s}
-.jump a:hover{background:rgba(255,230,168,.12);border-color:var(--crema)}
-/* Fotos en abanico */
-.hero-pila{position:relative;height:clamp(250px,64vw,320px);perspective:1100px;--cw:clamp(112px,30vw,150px)}
-.pila-card{position:absolute;left:50%;top:50%;width:var(--cw);height:auto;aspect-ratio:3/4;object-fit:cover;margin:calc(var(--cw)*-.667) 0 0 calc(var(--cw)*-.5);
-  border:5px solid #fff7f1;border-radius:4px;box-shadow:0 18px 30px rgba(0,0,0,.4);backface-visibility:hidden;will-change:transform}
-.pila-card:nth-child(1){transform:translate3d(calc(var(--cw)*-1.05),calc(var(--cw)*-.1),0) rotate(-9deg)}
-.pila-card:nth-child(2){transform:translate3d(calc(var(--cw)*-.36),calc(var(--cw)*.08),40px) rotate(4deg)}
-.pila-card:nth-child(3){transform:translate3d(calc(var(--cw)*.36),calc(var(--cw)*-.08),80px) rotate(-3deg)}
-.pila-card:nth-child(4){transform:translate3d(calc(var(--cw)*1.05),calc(var(--cw)*.1),120px) rotate(8deg)}
-@media(min-width:900px){
-  .hero{padding:3rem 0}
-  .hero-grid{grid-template-columns:1.05fr .95fr;min-height:min(72vh,620px)}
-  .hero-pila{height:520px;--cw:220px}
-  .pila-card:nth-child(1){transform:translate3d(calc(var(--cw)*-.55),calc(var(--cw)*-.4),0) rotate(-10deg) rotateY(16deg)}
-  .pila-card:nth-child(2){transform:translate3d(calc(var(--cw)*.5),calc(var(--cw)*-.5),40px) rotate(8deg) rotateY(-14deg)}
-  .pila-card:nth-child(3){transform:translate3d(calc(var(--cw)*-.4),calc(var(--cw)*.45),80px) rotate(6deg) rotateY(12deg)}
-  .pila-card:nth-child(4){transform:translate3d(calc(var(--cw)*.45),calc(var(--cw)*.38),120px) rotate(-7deg) rotateY(-10deg)}
-}
-
-/* Cinta de productos */
-.cinta{position:relative;z-index:2;overflow:hidden;background:var(--rasp);color:#fff;transform:rotate(-1.6deg);margin:-1.1rem -2rem 0;padding:.7rem 0;box-shadow:0 8px 20px rgba(61,36,32,.25)}
-.cinta-fila{white-space:nowrap;font:700 clamp(1.25rem,4.5vw,2rem)/1.2 var(--script);will-change:transform;transform:translate3d(var(--cx,0px),0,0)}
-
-/* Títulos de sección con un relieve suave (mismo recurso del logo, más leve) */
-section h2{text-shadow:1px 1px 0 var(--blush),2px 2px 0 #e3c6bb,3px 3px 0 #d9b5a9}
-.hero h2,.igbar h2{text-shadow:none}
-
-/* Fotos 3D: se inclinan según su posición en pantalla y siguen al mouse */
-.m3d .gallery{perspective:900px}
-.m3d .gallery .ph{transform:rotateX(calc(var(--rx,0deg) + var(--hy,0deg))) rotateY(var(--hx,0deg));transition:transform .18s ease-out,box-shadow .2s;will-change:transform}
-.m3d .gallery .ph:hover{box-shadow:0 18px 30px rgba(61,36,32,.25)}
-.m3d .ph img{transform:translate3d(0,var(--py,0px),0) scale(1.14)}
-.m3d .pack{transform:perspective(800px) rotateX(var(--hy,0deg)) rotateY(var(--hx,0deg));transition:transform .18s ease-out,box-shadow .2s}
-.m3d .pack:hover{box-shadow:0 16px 28px rgba(61,36,32,.18)}
-
-/* Tortas en carrusel 3D (lo activa el JS; sin él quedan en grilla) */
-.gallery.tortas.ring-on{display:block;position:relative;perspective:1300px;height:calc(var(--w)*1.25 + 3rem);margin:0 0 .6rem;--w:min(290px,48vw);touch-action:pan-y;cursor:grab;user-select:none}
-.ring-on.drag{cursor:grabbing}
-.ring-in{position:absolute;left:50%;top:1.5rem;width:var(--w);height:calc(var(--w)*1.25);margin-left:calc(var(--w)*-.5);transform-style:preserve-3d;will-change:transform}
-.ring-in .ph{position:absolute;inset:0;aspect-ratio:auto;backface-visibility:hidden;box-shadow:0 10px 18px rgba(61,36,32,.18)}
-.ring-in .ph::after{content:"";position:absolute;inset:0;background:var(--choco);opacity:var(--dim,0);pointer-events:none}
-.ring-in .ph img{transform:none;pointer-events:none;-webkit-user-drag:none}
-#tortas{overflow:hidden}
-.ring-ctrl{display:flex;align-items:center;justify-content:center;gap:1rem;margin:0 0 1.5rem;font-size:.9rem;color:var(--berry)}
-.ring-ctrl[hidden]{display:none}
-
-/* Cierre: mismo chocolate de la portada para que el pedido destaque */
-#contacto{background:var(--choco);color:#fbe9e1}
-#contacto h2{color:#fff3ea;font-size:clamp(2.2rem,8vw,3.6rem);text-shadow:1px 1px 0 var(--rosa),2px 2px 0 #de9c94,3px 3px 0 #bb6d67,4px 4px 0 #8a4a46,8px 10px 18px rgba(0,0,0,.4)}
-#contacto .lead{color:#fbe9e1}
-#contacto :focus-visible{outline-color:#fff}
-
-/* Sin movimiento: todo queda quieto y legible */
-@media(prefers-reduced-motion:reduce){
-  .hero h1{transform:none}
-  .hero-3d{display:none}
-  .cinta-fila{transform:none}
-  .m3d .gallery .ph,.m3d .pack,.btn{transition:none}
-}
-/* Ajustes tras revisar en celular */
-main{overflow-x:clip}
-.btn.ig{box-shadow:0 5px 0 #4a3733}
-@media(max-width:719px){.jump{gap:.4rem}.jump a{padding:0 .75rem}}
+.notfound{text-align:center;padding:5rem 0 6rem}
+.notfound h1{font-size:clamp(2.4rem,8vw,3.6rem);color:var(--fresa);margin-bottom:.8rem}
+.notfound p{max-width:44ch;margin:0 auto 1.5rem}
